@@ -144,7 +144,11 @@ public class PictureApplication extends AppCompatActivity {
         if (requestCode == rqCode && resultCode == RESULT_OK) {
             if (imageUri != null) {
                 Toast.makeText(this, "Image sauvegardée: " + imageUri.getPath(), Toast.LENGTH_LONG).show();
-                img.setImageURI(imageUri);
+
+                // Lancer l'activité FormActivity avec l'image URI
+                Intent intent = new Intent(this, FormObject.class);
+                intent.putExtra("imageUri", imageUri);
+                startActivity(intent);
             } else {
                 Log.e("ERROR", "Image URI is null!");
                 Toast.makeText(this, "Error: Image URI is null!", Toast.LENGTH_SHORT).show();
