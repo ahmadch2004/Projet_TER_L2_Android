@@ -49,24 +49,14 @@ public class PictureApplication extends AppCompatActivity {
             return insets;
         });
 
-        //debug
         Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
         List<ResolveInfo> resolveInfos = getPackageManager().queryIntentActivities(cameraIntent, 0);
-        Log.d("DEBUGN", "Number of camera-handling apps: " + resolveInfos.size());
-
-        for (ResolveInfo info : resolveInfos) {
-            Log.d("DEBUGN", "Camera handler: " + info.activityInfo.packageName);
-        }
-        //end of debug
 
         pictureBtn = findViewById(R.id.button_camera);
         img = findViewById(R.id.imageView_picutre);
 
-        // 🔴 Request Camera Permission at Runtime
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 100);
-        } else {
-            Log.d("DEBUG", "Camera permission already granted!");
         }
 
 
@@ -85,9 +75,6 @@ public class PictureApplication extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 100) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "Camera permission granted!", Toast.LENGTH_SHORT).show();
-            } else {
-                Toast.makeText(this, "Camera permission denied!", Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -99,31 +86,19 @@ public class PictureApplication extends AppCompatActivity {
         Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
 
         if (cameraIntent.resolveActivity(getPackageManager()) != null) {
-            Log.d("DEBUG", "Camera app detected, proceeding...");
-
             try {
                 File photoFile = createImageFile();
-                Log.d("DEBUG", "Photo file created: " + (photoFile != null ? photoFile.getAbsolutePath() : "NULL"));
-
                 if (photoFile != null) {
                     imageUri = FileProvider.getUriForFile(
                             this, "com.example.projet0406.provider", photoFile);
-                    Log.d("DEBUG", "Generated image URI: " + imageUri.toString());
 
                     cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, imageUri);
                     startActivityForResult(cameraIntent, rqCode);
-                    Log.d("DEBUG", "Camera intent started successfully!");
-                } else {
-                    Log.e("ERROR", "Photo file is null!");
-                    Toast.makeText(this, "Error: Photo file is null!", Toast.LENGTH_SHORT).show();
                 }
             } catch (IOException e) {
                 Log.e("ERROR", "IOException while creating file: " + e.getMessage());
                 e.printStackTrace();
             }
-        } else {
-            Log.e("ERROR", "No Camera App Found!");
-            Toast.makeText(this, "No Camera App Found!", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -143,15 +118,12 @@ public class PictureApplication extends AppCompatActivity {
 
         if (requestCode == rqCode && resultCode == RESULT_OK) {
             if (imageUri != null) {
-                Toast.makeText(this, "Image sauvegardée: " + imageUri.getPath(), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Image sauvegardée: ", Toast.LENGTH_LONG).show();
 
                 // Lancer l'activité FormActivity avec l'image URI
                 Intent intent = new Intent(this, FormObject.class);
                 intent.putExtra("imageUri", imageUri);
                 startActivity(intent);
-            } else {
-                Log.e("ERROR", "Image URI is null!");
-                Toast.makeText(this, "Error: Image URI is null!", Toast.LENGTH_SHORT).show();
             }
         }
     }
