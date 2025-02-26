@@ -64,8 +64,10 @@ public class Login extends AppCompatActivity {
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json");
+                conn.setRequestProperty("Accept", "application/json"); // S'assurer que Laravel retourne du JSON
                 conn.setDoOutput(true);
 
+                // Création de l'objet JSON pour la requête
                 JSONObject postData = new JSONObject();
                 postData.put("email", email);
                 postData.put("password", password);
@@ -75,7 +77,7 @@ public class Login extends AppCompatActivity {
                 os.flush();
                 os.close();
 
-                int responseCode = conn.getResponseCode();
+                int responseCode = conn.getResponseCode(); // Obtenir le code HTTP de la réponse
                 InputStreamReader streamReader;
 
                 if (responseCode == HttpURLConnection.HTTP_OK) {
@@ -92,20 +94,36 @@ public class Login extends AppCompatActivity {
                 }
                 in.close();
 
-                JSONObject jsonResponse = new JSONObject(response.toString());
+                // 🔍 Vérifier si le code HTTP indique une connexion réussie (200)
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    JSONObject jsonResponse = new JSONObject(response.toString());
+                    String status = jsonResponse.getString("status");
 
-                boolean success = jsonResponse.getBoolean("success");
+                    if (status.equals("success")) {
+                        // 🔐 Récupérer le token
+                        String token = jsonResponse.getJSONObject("data").getString("token");
 
-                if (success) {
-                    runOnUiThread(() -> {
-                        Toast.makeText(Login.this, "Connexion réussie !", Toast.LENGTH_SHORT).show();
-                        Intent intent = new Intent(Login.this, PictureApplication.class);
-                        startActivity(intent);
-                        finish();
-                    });
+                        // Enregistrer le token dans SharedPreferences
+                        getSharedPreferences("APP_PREFS", MODE_PRIVATE)
+                                .edit()
+                                .putString("auth_token", token)
+                                .apply();
+
+                        runOnUiThread(() -> {
+                            Toast.makeText(Login.this, "Connexion réussie !", Toast.LENGTH_SHORT).show();
+                            // Démarrer l'activité suivante
+                            Intent intent = new Intent(Login.this, PictureApplication.class);
+                            startActivity(intent);
+                            finish();
+                        });
+                    } else {
+                        // Le statut JSON indique un échec
+                        String errorMessage = jsonResponse.getString("message");
+                        runOnUiThread(() -> Toast.makeText(Login.this, errorMessage, Toast.LENGTH_SHORT).show());
+                    }
                 } else {
-                    String errorMessage = jsonResponse.getString("message");
-                    runOnUiThread(() -> Toast.makeText(Login.this, errorMessage, Toast.LENGTH_SHORT).show());
+                    // Le serveur a retourné un code d'erreur
+                    runOnUiThread(() -> Toast.makeText(Login.this, "Erreur serveur: " + responseCode, Toast.LENGTH_SHORT).show());
                 }
 
             } catch (Exception e) {

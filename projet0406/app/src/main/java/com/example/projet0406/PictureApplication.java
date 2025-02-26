@@ -25,8 +25,14 @@ import android.os.Environment;
 import android.widget.Toast;
 import androidx.core.content.FileProvider;
 
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -48,7 +54,7 @@ public class PictureApplication extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
+        getUserData();
         Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
         List<ResolveInfo> resolveInfos = getPackageManager().queryIntentActivities(cameraIntent, 0);
 
@@ -127,4 +133,57 @@ public class PictureApplication extends AppCompatActivity {
             }
         }
     }
+    //On veux pouvoir reprendre les données de l'utilisateur pour pouvoir affiché ces objets de collections enregistré
+    public void getUserData() {
+        new Thread(() -> {
+            try {
+                String token = getSharedPreferences("APP_PREFS", MODE_PRIVATE)
+                        .getString("auth_token", null);
+
+                if (token == null) {
+                    runOnUiThread(() -> Toast.makeText(this, "Aucun token trouvé", Toast.LENGTH_SHORT).show());
+                    return;
+                }
+
+                URL url = new URL("http://127.0.0.1:8000/api/user");
+                HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+                conn.setRequestProperty("Accept", "application/json");
+
+                int responseCode = conn.getResponseCode();
+                InputStreamReader streamReader;
+
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    streamReader = new InputStreamReader(conn.getInputStream());
+                } else {
+                    streamReader = new InputStreamReader(conn.getErrorStream());
+                }
+
+                BufferedReader in = new BufferedReader(streamReader);
+                StringBuilder response = new StringBuilder();
+                String inputLine;
+                while ((inputLine = in.readLine()) != null) {
+                    response.append(inputLine);
+                }
+                in.close();
+
+                JSONObject jsonResponse = new JSONObject(response.toString());
+
+                if (jsonResponse.getString("status").equals("success")) {
+                    JSONObject user = jsonResponse.getJSONObject("user");
+                    String userName = user.getString("name");
+
+                    runOnUiThread(() -> Toast.makeText(this, "Bienvenue " + userName, Toast.LENGTH_SHORT).show());
+                } else {
+                    runOnUiThread(() -> Toast.makeText(this, "Erreur lors de la récupération des données", Toast.LENGTH_SHORT).show());
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                runOnUiThread(() -> Toast.makeText(this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show());
+            }
+        }).start();
+    }
+
 }
