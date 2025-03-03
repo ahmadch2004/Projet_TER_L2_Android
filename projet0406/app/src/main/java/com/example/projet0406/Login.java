@@ -2,6 +2,7 @@ package com.example.projet0406;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -24,7 +25,7 @@ import java.net.URL;
 public class Login extends AppCompatActivity {
     private EditText emailInput, passwordInput;
     private Button loginButton;
-    private static final String LOGIN_URL = "http://172.20.10.4:8000/api/login";
+    private static final String LOGIN_URL = "http://10.11.25.161:8000/api/login";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,6 +60,8 @@ public class Login extends AppCompatActivity {
     public void HttpRequestLogin(String email, String password) {
         new Thread(() -> {
             try {
+                Log.d("LOGIN_SUCCESS", "Fonction http url connexion lancé");
+
                 URL url = new URL(LOGIN_URL);
 
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -110,6 +113,7 @@ public class Login extends AppCompatActivity {
                                 .apply();
 
                         runOnUiThread(() -> {
+                            Log.d("LOGIN_SUCCESS", "Token enregistré, passage à PictureApplication");
                             Toast.makeText(Login.this, "Connexion réussie !", Toast.LENGTH_SHORT).show();
                             // Démarrer l'activité suivante
                             Intent intent = new Intent(Login.this, PictureApplication.class);
