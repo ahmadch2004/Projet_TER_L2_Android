@@ -1,6 +1,9 @@
 package com.example.projet0406;
 
 import android.os.Bundle;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,5 +23,10 @@ public class SignupActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        WebView webView = findViewById(R.id.webview);
+        webView.setWebViewClient(new WebViewClient()); //pour ouvrir des liens dans l'application
+
+        webView.loadUrl("http://10.11.25.161:8000/");
     }
 }

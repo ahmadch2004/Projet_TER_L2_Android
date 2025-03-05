@@ -2,8 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!--permission pour utiliser la camera-->
     <uses-permission android:name="android.permission.CAMERA" />
+
+    <!--permission pour utiliser l'internet-->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!--permission servant a verifier la connexion internet avant d’effectuer une requete reseau.-->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <uses-feature android:name="android.hardware.camera" />
