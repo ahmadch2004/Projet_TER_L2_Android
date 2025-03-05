@@ -41,7 +41,7 @@ import java.util.Locale;
 public class PictureApplication extends AppCompatActivity {
     private static final int rqCode = 22;// Code de requête pour la capture d'image
     Button pictureBtn;
-    ImageView img;
+    Button collectionBtn;
     private Uri imageUri; // URI pour stocker l'image capturée (au lieu d'utiliser une bitmap qui diminue la qualité de la photo)
 
     @Override
@@ -59,7 +59,7 @@ public class PictureApplication extends AppCompatActivity {
         List<ResolveInfo> resolveInfos = getPackageManager().queryIntentActivities(cameraIntent, 0);
 
         pictureBtn = findViewById(R.id.button_camera);
-        img = findViewById(R.id.imageView_picutre);
+        collectionBtn = findViewById(R.id.button_collections);
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 100);
@@ -73,7 +73,16 @@ public class PictureApplication extends AppCompatActivity {
                 openCamera();
             }
         });
+
+        collectionBtn.setOnClickListener(new View.OnClickListener(){
+            @Override
+            public void onClick(View view) {
+                Intent Collection_intent = new Intent(PictureApplication.this, CollectionGallery.class);
+                startActivity(Collection_intent);
+            }
+        });
     }
+
 
     // Handle Permission Result
     @Override

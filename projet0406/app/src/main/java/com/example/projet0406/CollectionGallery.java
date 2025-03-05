@@ -20,5 +20,11 @@ public class CollectionGallery extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        //Il faut qu'on sache comment on récupère les photos, en faisant une requête à une API
+        // ou alors en récupérant les données de l'utilisateur, on récupère ça avec le login
+        //Faut voir où sont stocké les photos dans la bdd
+
+        //Sinon j'ai préparer pour acueillir les photos, on va pouvoir les afficher avec un recyclerView
+        //et J'ai créer un fichier xml qui décris chaque image dans notre recycler view
     }
 }
