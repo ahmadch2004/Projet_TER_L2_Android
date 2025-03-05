@@ -24,7 +24,7 @@ import java.net.URL;
 
 public class Login extends AppCompatActivity {
     private EditText emailInput, passwordInput;
-    private Button loginButton;
+    private Button loginButton, signupButton;
     private static final String LOGIN_URL = "http://10.11.25.161:8000/api/login";
 
     @Override
@@ -38,39 +38,62 @@ public class Login extends AppCompatActivity {
             return insets;
         });
 
+
+        //variables pour le email et password entrées
         emailInput = findViewById(R.id.emailInput);
         passwordInput = findViewById(R.id.passwordInput);
+
+        //le bouton du login
         loginButton = findViewById(R.id.loginButton);
 
+        //le bouton de signup
+        signupButton = findViewById(R.id.signupButton);
+
+        //comportement quand on clique le bouton login
         loginButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String email = emailInput.getText().toString().trim();
+                String email = emailInput.getText().toString().trim(); //trim pour enlever les extra espaces vides
                 String password = passwordInput.getText().toString().trim();
 
+
+                //si les 2 champs sont remplis, appeler HttpRequestLogin, sinon, indiquer à l'utilisateur qu'il doit remplir tous les champs
                 if (!email.isEmpty() && !password.isEmpty()) {
                     HttpRequestLogin(email, password);
                 } else {
-                    Toast.makeText(Login.this, "Remplis tous les champs !", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(Login.this, "Veuillez remplir tous les champs", Toast.LENGTH_SHORT).show();
                 }
+            }
+        });
+
+        //quand on clique le bouton de signup, on est redirigé vers l'activité signupActivity
+        signupButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent intent = new Intent(Login.this, SignupActivity.class);
+                startActivity(intent);
             }
         });
     }
 
     public void HttpRequestLogin(String email, String password) {
+
+        //effectué en dehors du thread principal (nouveau thread) de l’interface utilisateur pour eviter de figer l’UI.
         new Thread(() -> {
             try {
                 Log.d("LOGIN_SUCCESS", "Fonction http url connexion lancé");
 
                 URL url = new URL(LOGIN_URL);
 
+
+                //requete http
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Content-Type", "application/json");
-                conn.setRequestProperty("Accept", "application/json"); // S'assurer que Laravel retourne du JSON
+                conn.setRequestProperty("Accept", "application/json"); // s'assurer que Laravel retourne du JSON
                 conn.setDoOutput(true);
 
-                // Création de l'objet JSON pour la requête
+                // creation de l'objet JSON pour la requete
                 JSONObject postData = new JSONObject();
                 postData.put("email", email);
                 postData.put("password", password);
@@ -97,16 +120,16 @@ public class Login extends AppCompatActivity {
                 }
                 in.close();
 
-                // 🔍 Vérifier si le code HTTP indique une connexion réussie (200)
+                // vérifier si le code HTTP indique une connexion réussie (200)
                 if (responseCode == HttpURLConnection.HTTP_OK) {
                     JSONObject jsonResponse = new JSONObject(response.toString());
                     String status = jsonResponse.getString("status");
 
                     if (status.equals("success")) {
-                        // 🔐 Récupérer le token
+                        // récupérer le token
                         String token = jsonResponse.getJSONObject("data").getString("token");
 
-                        // Enregistrer le token dans SharedPreferences
+                        // enregistrer le token dans SharedPreferences
                         getSharedPreferences("APP_PREFS", MODE_PRIVATE)
                                 .edit()
                                 .putString("auth_token", token)
@@ -115,7 +138,7 @@ public class Login extends AppCompatActivity {
                         runOnUiThread(() -> {
                             Log.d("LOGIN_SUCCESS", "Token enregistré, passage à PictureApplication");
                             Toast.makeText(Login.this, "Connexion réussie !", Toast.LENGTH_SHORT).show();
-                            // Démarrer l'activité suivante
+                            // démarrer l'activité suivante
                             Intent intent = new Intent(Login.this, PictureApplication.class);
                             startActivity(intent);
                             finish();
