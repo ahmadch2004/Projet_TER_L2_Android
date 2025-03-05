@@ -111,7 +111,6 @@ public class Login extends AppCompatActivity {
                 } else {
                     streamReader = new InputStreamReader(conn.getErrorStream());
                 }
-
                 BufferedReader in = new BufferedReader(streamReader);
                 StringBuilder response = new StringBuilder();
                 String inputLine;
@@ -122,11 +121,13 @@ public class Login extends AppCompatActivity {
 
                 // vérifier si le code HTTP indique une connexion réussie (200)
                 if (responseCode == HttpURLConnection.HTTP_OK) {
+                    Log.d("LOGIN_SUCCESS", "réponse requête Ok");
                     JSONObject jsonResponse = new JSONObject(response.toString());
                     String status = jsonResponse.getString("status");
 
                     if (status.equals("success")) {
                         // récupérer le token
+                        Log.d("LOGIN_SUCCESS", " status Success");
                         String token = jsonResponse.getJSONObject("data").getString("token");
 
                         // enregistrer le token dans SharedPreferences
