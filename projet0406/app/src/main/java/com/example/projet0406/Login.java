@@ -129,11 +129,13 @@ public class Login extends AppCompatActivity {
                         // récupérer le token
                         Log.d("LOGIN_SUCCESS", " status Success");
                         String token = jsonResponse.getJSONObject("data").getString("token");
+                        int userId = jsonResponse.getJSONObject("data").getJSONObject("user").getInt("id");
 
-                        // enregistrer le token dans SharedPreferences
+                        // enregistrer le token et l'id de l'utilisateur dans SharedPreferences
                         getSharedPreferences("APP_PREFS", MODE_PRIVATE)
                                 .edit()
                                 .putString("auth_token", token)
+                                .putInt("user_id", userId)
                                 .apply();
 
                         runOnUiThread(() -> {
