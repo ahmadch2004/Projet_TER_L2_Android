@@ -70,9 +70,14 @@ public class PictureApplication extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 openCamera();
+                /*
+                //pour tests
                 Intent intent = new Intent(PictureApplication.this, FormObject.class);
                 startActivity(intent);
+                **/
+
             }
+
 
         });
 
