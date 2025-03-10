@@ -105,7 +105,7 @@ public class FormObject extends AppCompatActivity {
 //              Vérifier que l'ID est valide avant d'envoyer la requête
                 String url_txt ="0";
                 if (userId != -1) {
-                    url_txt = "http://10.11.25.161:8000/api/users/" + userId + "/collections";
+                    url_txt = "http://10.11.25.161:8000/api/user/" + userId + "/collections";
                     Log.d("Collection_name", "URL utilisée : " + url_txt);
                 }else{
                     Log.d("Collection_name", "URL non construite, userID = -1");
@@ -136,17 +136,23 @@ public class FormObject extends AppCompatActivity {
                     response.append(inputLine);
                 }
                 in.close();
+                conn.disconnect();
+
+                //solution provisoir, la réponse renvoi du json mais il manque la dernière } fermante.
+                response.append("}");
+                
+                Log.d("Collection_name", "Réponse brute : " + response.toString());
 
                 // Traiter la réponse JSON
                 JSONObject jsonResponse = new JSONObject(response.toString());
                 if (jsonResponse.getString("status").equals("success")) {
-                    JSONArray collections = jsonResponse.getJSONArray("collections");
-
-                    // Récupérer les noms des collections
+                    JSONArray collections = jsonResponse.getJSONArray("data");
+                    collectionNames.clear();
                     for (int i = 0; i < collections.length(); i++) {
                         JSONObject collection = collections.getJSONObject(i);
-                        collectionNames.add(collection.getString("name"));
-                        Log.d("Collection_name", " collection : " + collection.getString("name"));
+                        String collectionName = collection.getString("nom_collection");
+                        collectionNames.add(collectionName);
+                        Log.d("Collection_name", "Collection : " + collectionName);
                     }
                     runOnUiThread(() -> {
                         updateSpinner(); // Mets à jour le spinner
