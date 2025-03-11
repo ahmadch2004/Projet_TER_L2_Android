@@ -140,7 +140,7 @@ public class FormObject extends AppCompatActivity {
 
                 //solution provisoir, la réponse renvoi du json mais il manque la dernière } fermante.
                 response.append("}");
-                
+
                 Log.d("Collection_name", "Réponse brute : " + response.toString());
 
                 // Traiter la réponse JSON
