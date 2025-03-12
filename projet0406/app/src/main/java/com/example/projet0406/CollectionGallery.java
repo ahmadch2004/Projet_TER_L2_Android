@@ -1,11 +1,9 @@
 package com.example.projet0406;
 
-import android.os.AsyncTask;
+
 import android.os.Bundle;
-import android.widget.ImageView;
 import android.widget.Toast;
 
-import com.bumptech.glide.Glide;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,6 +11,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
 
 import java.util.List;
 
@@ -38,23 +38,34 @@ public class CollectionGallery extends AppCompatActivity {
 
         //Sinon j'ai préparer pour acueillir les photos, on va pouvoir les afficher avec un recyclerView
         //et J'ai créer un fichier xml qui décris chaque image dans notre recycler view
+        recyclerView = findViewById(R.id.recycler_view);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
+        loadCollections();
     }
-    private class GetCollectionsTask extends AsyncTask<Integer, Void, List<Collection>> {
-        @Override
-        protected List<Collection> doInBackground(Integer... params) {
-            return ApiService.getUserCollections(params[0]);
-        }
 
-        @Override
-        protected void onPostExecute(List<Collection> result) {
-            if (result.isEmpty()) {
-                Toast.makeText(CollectionGallery.this, "Aucune collection trouvée.", Toast.LENGTH_LONG).show();
-            } else {
-                collections = result;
-                adapter = new CollectionAdapter(CollectionGallery.this, collections);
-                recyclerView.setAdapter(adapter);
+    private void loadCollections() {
+        new Thread(() -> {
+            try {
+                int userId = getSharedPreferences("APP_PREFS", MODE_PRIVATE).getInt("user_id", -1);
+                // Appeler l'API pour récupérer les collections
+                List<Collection> collectionsResult = ApiService.getUserCollections(userId);
+
+                // Mettre à jour l'UI avec les collections récupérées
+                runOnUiThread(() -> {
+                    if (collectionsResult.isEmpty()) {
+                        Toast.makeText(CollectionGallery.this, "Aucune collection trouvée.", Toast.LENGTH_LONG).show();
+                    } else {
+                        collections = collectionsResult;
+                        // Initialiser l'adaptateur et associer le RecyclerView
+                        adapter = new CollectionAdapter(CollectionGallery.this, collections);
+                        recyclerView.setAdapter(adapter);
+                    }
+                });
+            } catch (Exception e) {
+                // Gérer les erreurs si la requête échoue
+                runOnUiThread(() -> Toast.makeText(CollectionGallery.this, "Erreur : " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
-        }
+        }).start();
     }
 }

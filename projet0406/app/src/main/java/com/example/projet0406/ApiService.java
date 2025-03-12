@@ -12,14 +12,10 @@ import java.util.List;
 
 public class ApiService {
 
-    private static final String API_URL = "http://10.11.25.161:8000/api/user/" + 3 + "collections"; // Remplace par ton URL Laravel
+    private static final String API_URL = "http://10.11.25.161:8000/api/user/"; // Remplace par ton URL Laravel
 
     public static List<Collection> getUserCollections(int userId) {
         List<Collection> collections = new ArrayList<>();
-
-        // Autoriser l'accès au réseau sur le thread principal (PAS RECOMMANDÉ, uniquement pour le test rapide)
-        StrictMode.ThreadPolicy policy = new StrictMode.ThreadPolicy.Builder().permitAll().build();
-        StrictMode.setThreadPolicy(policy);
 
         try {
             URL url = new URL(API_URL + userId + "/collections");
