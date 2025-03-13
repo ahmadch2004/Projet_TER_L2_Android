@@ -104,16 +104,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Switch for "Private" -->
-    <Switch
-        android:id="@+id/switch1"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:text="Privé"
-        app:layout_constraintTop_toBottomOf="@+id/spinner_collection"
-        app:layout_constraintStart_toStartOf="parent" />
-
     <!-- Button to submit the form -->
     <Button
         android:id="@+id/buttonSubmit"
@@ -123,6 +113,6 @@
         android:layout_marginTop="20dp"
         android:text="Valider"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/switch1" />
+        app:layout_constraintTop_toBottomOf="@+id/spinner_collection" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
