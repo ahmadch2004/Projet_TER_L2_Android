@@ -25,7 +25,7 @@ import java.net.URL;
 public class Login extends AppCompatActivity {
     private EditText emailInput, passwordInput;
     private Button loginButton, signupButton;
-    private static final String LOGIN_URL = "http://10.11.25.161:8000/api/login";
+    private static final String LOGIN_URL = "http://10.11.25.161:80/api/login";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

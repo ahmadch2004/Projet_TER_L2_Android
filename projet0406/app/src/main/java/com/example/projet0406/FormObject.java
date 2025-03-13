@@ -88,7 +88,9 @@ public class FormObject extends AppCompatActivity {
         //editTextTags = findViewById(R.id.editTextTags);
         buttonSubmit = findViewById(R.id.buttonSubmit);
 
-        imageUri = getIntent().getParcelableExtra("imageUri");
+        //imageUri = getIntent().getParcelableExtra("imageUri");
+        String imagePath = "/storage/emulated/0/Download/image_test.jpg";
+        Uri imageUri = Uri.parse("file://" + imagePath);
         if (imageUri != null) {
             imageView.setImageURI(imageUri);
         }
@@ -113,7 +115,7 @@ public class FormObject extends AppCompatActivity {
 //              Vérifier que l'ID est valide avant d'envoyer la requête
                 String url_txt ="0";
                 if (userId != -1) {
-                    url_txt = "http://10.11.25.161:8000/api/user/" + userId + "/collections";
+                    url_txt = "http://10.11.25.161:80/api/user/" + userId + "/collections";
                     Log.d("Collection_name", "URL utilisée : " + url_txt);
                 }else{
                     Log.d("Collection_name", "URL non construite, userID = -1");
