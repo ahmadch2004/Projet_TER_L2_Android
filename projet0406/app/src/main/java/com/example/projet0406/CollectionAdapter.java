@@ -4,11 +4,11 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import com.bumptech.glide.Glide;
+
 import java.util.List;
 
 public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.CollectionViewHolder> {
@@ -30,16 +30,14 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
     @Override
     public void onBindViewHolder(@NonNull CollectionViewHolder holder, int position) {
         Collection collection = collections.get(position);
+
+        // Affichage du nom de la collection
         holder.collectionName.setText(collection.getNomCollection());
 
-        // Afficher le premier objet de la collection comme image principale
-        if (!collection.getObjets().isEmpty()) {
-            Objet firstObjet = collection.getObjets().get(0);
-            holder.objetName.setText(firstObjet.getNomObjet());
-            Glide.with(context)
-                    .load(firstObjet.getImageUrl())
-                    .into(holder.objetImage);
-        }
+        // Configuration du RecyclerView des objets
+        ObjetAdapter objetAdapter = new ObjetAdapter(context, collection.getObjets());
+        holder.recyclerViewObjets.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
+        holder.recyclerViewObjets.setAdapter(objetAdapter);
     }
 
     @Override
@@ -48,14 +46,14 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
     }
 
     public static class CollectionViewHolder extends RecyclerView.ViewHolder {
-        TextView collectionName, objetName;
-        ImageView objetImage;
+        TextView collectionName;
+        RecyclerView recyclerViewObjets;
 
         public CollectionViewHolder(@NonNull View itemView) {
             super(itemView);
             collectionName = itemView.findViewById(R.id.collection_name);
-            objetName = itemView.findViewById(R.id.objet_name);
-            objetImage = itemView.findViewById(R.id.objet_image);
+            recyclerViewObjets = itemView.findViewById(R.id.objets_recycler_view);
         }
     }
 }
+

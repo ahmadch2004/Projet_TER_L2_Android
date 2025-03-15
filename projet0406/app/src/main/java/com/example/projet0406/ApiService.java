@@ -12,7 +12,7 @@ import java.util.List;
 
 public class ApiService {
 
-    private static final String API_URL = "http://10.11.25.161:8000/api/user/"; // Remplace par ton URL Laravel
+    private static final String API_URL = "http://10.11.25.161:80/api/user/";
 
     public static List<Collection> getUserCollections(int userId) {
         List<Collection> collections = new ArrayList<>();
@@ -67,7 +67,7 @@ public class ApiService {
                 objets.add(new Objet(
                         objetJson.getInt("id"),
                         objetJson.getString("nom_objet"),
-                        objetJson.getString("image_url")
+                        objetJson.optString("image_base64", "") // Récupération du Base64 (peut être vide)
                 ));
             }
         } catch (Exception e) {
@@ -75,4 +75,6 @@ public class ApiService {
         }
         return objets;
     }
+
+
 }

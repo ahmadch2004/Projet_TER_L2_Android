@@ -1,17 +1,21 @@
 package com.example.projet0406;
 
+import android.util.Log;
+
 public class Objet {
     private int id;
     private String nom_objet;
-    private String image_url;
+    private String imageBase64; // Ajout du champ pour stocker l'image en Base64
 
-    public Objet(int id, String nom_objet, String image_url) {
+    public Objet(int id, String nom_objet, String imageBase64) {
         this.id = id;
         this.nom_objet = nom_objet;
-        this.image_url = image_url;
+        this.imageBase64 = imageBase64;
+
+        Log.d("Objet", "Création Objet - ID: " + id + ", Nom: " + nom_objet + ", ImageBase64: " + imageBase64);
     }
 
     public int getId() { return id; }
     public String getNomObjet() { return nom_objet; }
-    public String getImageUrl() { return image_url; }
+    public String getImageBase64() { return imageBase64; } // Getter pour l'image en Base64
 }

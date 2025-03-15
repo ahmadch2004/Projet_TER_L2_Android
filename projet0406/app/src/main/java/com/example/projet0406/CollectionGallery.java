@@ -1,21 +1,16 @@
 package com.example.projet0406;
 
-
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Toast;
-
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.LinearLayoutManager;
-
-
+import androidx.recyclerview.widget.RecyclerView;
 import java.util.List;
-
 
 public class CollectionGallery extends AppCompatActivity {
     private RecyclerView recyclerView;
@@ -27,17 +22,17 @@ public class CollectionGallery extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_collection_gallery);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        //Il faut qu'on sache comment on récupère les photos, en faisant une requête à une API
-        // ou alors en récupérant les données de l'utilisateur, on récupère ça avec le login
-        //Faut voir où sont stocké les photos dans la bdd
+        Runtime runtime = Runtime.getRuntime();
+        long usedMemInMB = (runtime.totalMemory() - runtime.freeMemory()) / 1048576L;
+        long maxHeapSizeInMB = runtime.maxMemory() / 1048576L;
+        Log.d("MEMORY", "Utilisation mémoire : " + usedMemInMB + "MB / " + maxHeapSizeInMB + "MB");
 
-        //Sinon j'ai préparer pour acueillir les photos, on va pouvoir les afficher avec un recyclerView
-        //et J'ai créer un fichier xml qui décris chaque image dans notre recycler view
         recyclerView = findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
@@ -48,24 +43,37 @@ public class CollectionGallery extends AppCompatActivity {
         new Thread(() -> {
             try {
                 int userId = getSharedPreferences("APP_PREFS", MODE_PRIVATE).getInt("user_id", -1);
-                // Appeler l'API pour récupérer les collections
-                List<Collection> collectionsResult = ApiService.getUserCollections(userId);
+                Log.d("CollectionGallery", "User ID récupéré : " + userId);
 
-                // Mettre à jour l'UI avec les collections récupérées
+                if (userId == -1) {
+                    runOnUiThread(() -> Toast.makeText(CollectionGallery.this, "Erreur : ID utilisateur non trouvé", Toast.LENGTH_LONG).show());
+                    return;
+                }
+
+                List<Collection> collectionsResult = ApiService.getUserCollections(userId);
+                Log.d("CollectionGallery", "Nombre de collections reçues : " + (collectionsResult != null ? collectionsResult.size() : 0));
+
                 runOnUiThread(() -> {
-                    if (collectionsResult.isEmpty()) {
+                    if (collectionsResult == null || collectionsResult.isEmpty()) {
                         Toast.makeText(CollectionGallery.this, "Aucune collection trouvée.", Toast.LENGTH_LONG).show();
                     } else {
                         collections = collectionsResult;
-                        // Initialiser l'adaptateur et associer le RecyclerView
                         adapter = new CollectionAdapter(CollectionGallery.this, collections);
                         recyclerView.setAdapter(adapter);
+                        Log.d("CollectionGallery", "RecyclerView mis à jour avec " + collections.size() + " collections.");
                     }
                 });
             } catch (Exception e) {
-                // Gérer les erreurs si la requête échoue
+                Log.e("CollectionGallery", "Erreur lors du chargement des collections : " + e.getMessage(), e);
                 runOnUiThread(() -> Toast.makeText(CollectionGallery.this, "Erreur : " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }).start();
     }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d("CollectionGallery", "L'activité CollectionGallery est détruite !");
+    }
+
 }
