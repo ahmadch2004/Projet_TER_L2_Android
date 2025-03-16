@@ -1,7 +1,14 @@
 package com.example.projet0406;
 
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Switch;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,6 +23,7 @@ public class CollectionGallery extends AppCompatActivity {
     private RecyclerView recyclerView;
     private CollectionAdapter adapter;
     private List<Collection> collections;
+    private Button addCollectionButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +43,9 @@ public class CollectionGallery extends AppCompatActivity {
 
         recyclerView = findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        addCollectionButton = findViewById(R.id.add_collection_button);
+        addCollectionButton.setOnClickListener(v -> showAddCollectionDialog());
 
         loadCollections();
     }
@@ -70,10 +81,41 @@ public class CollectionGallery extends AppCompatActivity {
         }).start();
     }
 
+    private void showAddCollectionDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        LayoutInflater inflater = getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_add_collection, null);
+        builder.setView(dialogView);
+
+        EditText editTextName = dialogView.findViewById(R.id.collection_name_input);
+        Switch switchPrivate = dialogView.findViewById(R.id.private_switch);
+        Button btnSave = dialogView.findViewById(R.id.btnSaveCollection);
+
+        AlertDialog dialog = builder.create();
+        dialog.show();
+
+        btnSave.setOnClickListener(v -> {
+            String collectionName = editTextName.getText().toString().trim();
+            boolean isPrivate = switchPrivate.isChecked(); // true = 1 (privé), false = 0 (public)
+
+            if (!collectionName.isEmpty()) {
+                createCollection(collectionName, isPrivate ? 1 : 0);
+                dialog.dismiss();
+            } else {
+                Toast.makeText(this, "Veuillez entrer un nom de collection", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+
+    private void createCollection(String name, int isPrivate) {
+        // Logique pour ajouter la collection (à adapter selon ApiService ou base de données locale)
+        Toast.makeText(this, "Collection créée : " + name + " (Privé: " + isPrivate + ")", Toast.LENGTH_SHORT).show();
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
         Log.d("CollectionGallery", "L'activité CollectionGallery est détruite !");
     }
-
 }

@@ -67,6 +67,7 @@ public class ApiService {
                 objets.add(new Objet(
                         objetJson.getInt("id"),
                         objetJson.getString("nom_objet"),
+                        objetJson.getString("description_objet"),
                         objetJson.optString("image_base64", "") // Récupération du Base64 (peut être vide)
                 ));
             }
