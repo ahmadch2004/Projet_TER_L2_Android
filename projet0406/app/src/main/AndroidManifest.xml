@@ -39,6 +39,9 @@
         <activity
             android:name=".FormObject"
             android:exported="false" />
+        <activity
+            android:name=".ObjetActivity"
+            android:exported="false"/>
 
         <provider
             android:name="androidx.core.content.FileProvider"

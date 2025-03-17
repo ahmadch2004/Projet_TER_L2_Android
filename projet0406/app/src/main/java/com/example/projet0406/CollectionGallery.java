@@ -2,6 +2,7 @@ package com.example.projet0406;
 
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.os.AsyncTask;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -17,6 +18,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import org.json.JSONObject;
+
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.List;
 
 public class CollectionGallery extends AppCompatActivity {
@@ -109,9 +116,63 @@ public class CollectionGallery extends AppCompatActivity {
 
 
     private void createCollection(String name, int isPrivate) {
-        // Logique pour ajouter la collection (à adapter selon ApiService ou base de données locale)
-        Toast.makeText(this, "Collection créée : " + name + " (Privé: " + isPrivate + ")", Toast.LENGTH_SHORT).show();
+        // Créer un nouveau thread pour exécuter la requête HTTP sans bloquer l'UI
+        new Thread(() -> {
+            String responseMessage = "";
+
+            try {
+                // Récupérer l'ID de l'utilisateur
+                int userId = getSharedPreferences("APP_PREFS", MODE_PRIVATE).getInt("user_id", -1);
+                if (userId == -1) {
+                    runOnUiThread(() -> Toast.makeText(CollectionGallery.this, "Utilisateur non trouvé", Toast.LENGTH_SHORT).show());
+                    return;
+                }
+
+                // Construire l'URL de l'API
+                String apiUrl = "http://10.11.25.161:80/api/create/collection/user/" + userId;
+                URL url = new URL(apiUrl);
+                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("POST");
+                connection.setRequestProperty("Content-Type", "application/json");
+                connection.setRequestProperty("Accept", "application/json");
+                connection.setDoOutput(true);
+
+                // Créer le corps de la requête avec les données à envoyer
+                JSONObject jsonBody = new JSONObject();
+                jsonBody.put("nom", name);  // Nom de la collection
+                jsonBody.put("prive", isPrivate);  // Visibilité (1 pour privé, 0 pour public)
+
+                // Convertir le corps de la requête en bytes
+                byte[] outputInBytes = jsonBody.toString().getBytes("UTF-8");
+
+                // Envoyer les données dans le flux de sortie
+                try (OutputStream os = connection.getOutputStream()) {
+                    os.write(outputInBytes);
+                }
+
+                // Obtenir la réponse du serveur
+                int responseCode = connection.getResponseCode();
+                if (responseCode == HttpURLConnection.HTTP_CREATED) {
+                    responseMessage = "Collection créée avec succès.";
+                } else {
+                    responseMessage = "Erreur lors de la création de la collection. Code : " + responseCode;
+                }
+
+            } catch (Exception e) {
+                responseMessage = "Erreur réseau : " + e.getMessage();
+                e.printStackTrace();
+            }
+
+            // Afficher un Toast sur le thread UI après l'exécution de la requête
+            final String finalResponseMessage = responseMessage;
+            runOnUiThread(() -> {
+                Toast.makeText(CollectionGallery.this, finalResponseMessage, Toast.LENGTH_SHORT).show();
+                loadCollections();
+
+            });
+        }).start(); // Lancer le thread
     }
+
 
     @Override
     protected void onDestroy() {
