@@ -88,12 +88,12 @@ public class FormObject extends AppCompatActivity {
         //editTextTags = findViewById(R.id.editTextTags);
         buttonSubmit = findViewById(R.id.buttonSubmit);
 
-        //imageUri = getIntent().getParcelableExtra("imageUri");
-        String imagePath = "/storage/emulated/0/Download/image_test.jpg";
-        Uri imageUri = Uri.parse("file://" + imagePath);
+        // Récupérer l'URI de l'image passée par l'intent
+        imageUri = getIntent().getParcelableExtra("imageUri");
         if (imageUri != null) {
             imageView.setImageURI(imageUri);
         }
+
         // Bouton de validation
         buttonSubmit.setOnClickListener(v -> {
             SendObject();

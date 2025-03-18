@@ -50,6 +50,6 @@ public class SignupActivity extends AppCompatActivity {
         webView.clearHistory();
 
         // charger l'URL d'inscription (page Laravel) dans le WebView
-        webView.loadUrl("http://10.11.25.161:8000/register");
+        webView.loadUrl("http://10.11.25.161/register");
     }
 }
