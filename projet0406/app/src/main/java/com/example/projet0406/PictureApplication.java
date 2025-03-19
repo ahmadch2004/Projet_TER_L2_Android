@@ -63,7 +63,6 @@ public class PictureApplication extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-
         // Initialiser le launcher pour la caméra
         cameraLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -223,4 +222,5 @@ public class PictureApplication extends AppCompatActivity {
         File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES); // Répertoire de stockage de l'image
         return new File(storageDir, imageFileName);
     }
+
 }

@@ -2,22 +2,45 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#150426"
     android:orientation="vertical"
     android:padding="16dp">
 
+    <!-- Nom de l'objet -->
     <TextView
         android:id="@+id/objet_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textSize="20sp"
+        android:textSize="24sp"
         android:textStyle="bold"
+        android:textColor="#FFFFFF"
         android:gravity="center"
-        android:padding="8dp" />
+        android:padding="12dp"
+        android:background="#3B185F"
+        android:layout_marginBottom="12dp"
+        android:layout_marginTop="40dp"
+        android:elevation="4dp" />
 
+    <!-- Image de l'objet -->
     <ImageView
         android:id="@+id/objet_image"
         android:layout_width="match_parent"
         android:layout_height="300dp"
         android:scaleType="centerCrop"
-        android:layout_marginTop="16dp" />
+        android:layout_marginBottom="16dp"
+        android:background="#150426"
+        android:elevation="4dp"/>
+
+    <!-- Description de l'objet -->
+    <TextView
+        android:id="@+id/objet_description"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:background="#3B185F"
+        android:layout_marginTop="8dp"
+        android:elevation="4dp"/>
+
 </LinearLayout>

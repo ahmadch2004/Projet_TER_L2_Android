@@ -1,8 +1,7 @@
 package com.example.projet0406;
 
 import android.app.AlertDialog;
-import android.content.DialogInterface;
-import android.os.AsyncTask;
+
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -11,6 +10,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Switch;
 import android.widget.Toast;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -43,10 +43,6 @@ public class CollectionGallery extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        Runtime runtime = Runtime.getRuntime();
-        long usedMemInMB = (runtime.totalMemory() - runtime.freeMemory()) / 1048576L;
-        long maxHeapSizeInMB = runtime.maxMemory() / 1048576L;
-        Log.d("MEMORY", "Utilisation mémoire : " + usedMemInMB + "MB / " + maxHeapSizeInMB + "MB");
 
         recyclerView = findViewById(R.id.recycler_view);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -171,12 +167,5 @@ public class CollectionGallery extends AppCompatActivity {
 
             });
         }).start(); // Lancer le thread
-    }
-
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        Log.d("CollectionGallery", "L'activité CollectionGallery est détruite !");
     }
 }

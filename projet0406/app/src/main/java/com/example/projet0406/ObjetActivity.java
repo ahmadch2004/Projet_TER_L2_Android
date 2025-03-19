@@ -12,6 +12,7 @@ import com.bumptech.glide.Glide;
 
 public class ObjetActivity extends AppCompatActivity {
     private TextView objetName;
+    private TextView objetDescription;
     private ImageView objetImage;
 
     @Override
@@ -20,15 +21,18 @@ public class ObjetActivity extends AppCompatActivity {
         setContentView(R.layout.activity_objet);
 
         objetName = findViewById(R.id.objet_name);
+        objetDescription = findViewById(R.id.objet_description);
         objetImage = findViewById(R.id.objet_image);
 
         // Récupération des données passées via l'intent
         Intent intent = getIntent();
         if (intent != null) {
             String nom = intent.getStringExtra("nomObjet");
+            String description = intent.getStringExtra("descriptionObjet");
             String imageBase64 = intent.getStringExtra("imageBase64");
 
             objetName.setText(nom);
+            objetDescription.setText(description);
 
             if (imageBase64 != null && !imageBase64.isEmpty()) {
                 // Vérifie si le Base64 commence par "data:image" et supprime cette partie

@@ -3,21 +3,23 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:padding="8dp">
+    android:padding="8dp"
+    android:background="#3B185F"
+    android:elevation="4dp">
 
-    <!-- Image de l'objet -->
     <ImageView
         android:id="@+id/objet_image"
         android:layout_width="50dp"
         android:layout_height="50dp"
-        android:scaleType="centerCrop"/>
+        android:scaleType="centerCrop"
+        android:background="#3B185F" />
 
-    <!-- Nom de l'objet -->
     <TextView
         android:id="@+id/objet_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Nom Objet"
         android:textSize="16sp"
-        android:paddingStart="8dp"/>
+        android:paddingStart="8dp"
+        android:textColor="#D1C4E9"/>
 </LinearLayout>

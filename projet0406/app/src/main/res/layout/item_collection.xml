@@ -2,9 +2,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="8dp">
+    android:padding="8dp"
+    android:background="#150426"
+    android:elevation="4dp">
 
-    <!-- Nom de la collection -->
     <TextView
         android:id="@+id/collection_name"
         android:layout_width="wrap_content"
@@ -12,14 +13,13 @@
         android:text="Nom de la collection"
         android:textSize="18sp"
         android:textStyle="bold"
+        android:textColor="#FFFFFF"
         android:paddingBottom="8dp" />
 
-    <!-- RecyclerView horizontal pour afficher les objets -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/objets_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:scrollbars="horizontal" />
-
 </LinearLayout>
