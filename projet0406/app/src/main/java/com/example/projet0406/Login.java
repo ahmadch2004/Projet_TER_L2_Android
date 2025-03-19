@@ -1,6 +1,7 @@
 package com.example.projet0406;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -38,6 +39,15 @@ public class Login extends AppCompatActivity {
             return insets;
         });
 
+        SharedPreferences prefs = getSharedPreferences("APP_PREFS", MODE_PRIVATE);
+        String token = prefs.getString("auth_token", "");
+
+        if (!token.isEmpty()) {
+            // Si un token est présent, rediriger directement vers l'application principale
+            Intent intent = new Intent(Login.this, PictureApplication.class);
+            startActivity(intent);
+            finish();
+        }
 
         //variables pour le email et password entrées
         emailInput = findViewById(R.id.emailInput);
