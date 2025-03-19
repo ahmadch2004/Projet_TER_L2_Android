@@ -1,6 +1,7 @@
 package com.example.projet0406;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,13 +32,25 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
     public void onBindViewHolder(@NonNull CollectionViewHolder holder, int position) {
         Collection collection = collections.get(position);
 
-        // Affichage du nom de la collection
+        // affichage du nom de la collection
         holder.collectionName.setText(collection.getNomCollection());
 
-        // Configuration du RecyclerView des objets
+        // configuration du RecyclerView des objets
         ObjetAdapter objetAdapter = new ObjetAdapter(context, collection.getObjets());
         holder.recyclerViewObjets.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
         holder.recyclerViewObjets.setAdapter(objetAdapter);
+
+        // ajout du clic sur l'élément de la collection
+        holder.itemView.setOnClickListener(v -> {
+            if (collection.getObjets().isEmpty()) {
+                // si la collection est vide, ouvrir directement la caméra/galerie
+                Intent intent = new Intent(context, FormObject.class);
+                intent.putExtra("collection_id", collection.getId());
+                intent.putExtra("collection_name", collection.getNomCollection());
+                intent.putExtra("open_camera", true); // flag pour indiquer d'ouvrir la caméra
+                context.startActivity(intent);
+            }
+        });
     }
 
     @Override

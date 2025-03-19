@@ -23,7 +23,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
-
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -35,12 +35,25 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.FileProvider;
+import android.provider.MediaStore;
+import android.os.Environment;
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 
 public class FormObject extends AppCompatActivity {
     private ImageView imageView;
     private EditText editTextName, editTextDescription, editTextTags;
     private Button buttonSubmit;
+    private Button buttonCamera;
     private Uri imageUri;
+    private ActivityResultLauncher<Intent> cameraLauncher;
+    private ActivityResultLauncher<Intent> galleryLauncher;
 
     //gestion collections
     private Spinner spinner;
@@ -55,51 +68,134 @@ public class FormObject extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_form_object);
+
+        // Initialiser les launchers pour la caméra et la galerie
+        cameraLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    if (imageUri != null) {
+                        imageView.setImageURI(imageUri);
+                        Toast.makeText(this, "image sauvegardee", Toast.LENGTH_SHORT).show();
+                    }
+                }
+            }
+        );
+
+        galleryLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                    Uri selectedImageUri = result.getData().getData();
+                    if (selectedImageUri != null) {
+                        try {
+                            File photoFile = CameraUtils.createImageFile(this);
+                            if (photoFile != null) {
+                                try (InputStream in = getContentResolver().openInputStream(selectedImageUri);
+                                     OutputStream out = new FileOutputStream(photoFile)) {
+                                    byte[] buffer = new byte[1024];
+                                    int length;
+                                    while ((length = in.read(buffer)) > 0) {
+                                        out.write(buffer, 0, length);
+                                    }
+                                }
+                                
+                                imageUri = FileProvider.getUriForFile(
+                                    this, "com.example.projet0406.provider", photoFile);
+                                
+                                imageView.setImageURI(imageUri);
+                                Toast.makeText(this, "image sauvegardee depuis la galerie", Toast.LENGTH_SHORT).show();
+                            }
+                        } catch (IOException e) {
+                            Log.e("ERROR", "erreur lors de la sauvegarde de l'image : " + e.getMessage());
+                            e.printStackTrace();
+                            Toast.makeText(this, "erreur lors de la sauvegarde de l'image", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                }
+            }
+        );
+
+        // vérifier si une image a été passée par l'intent
+        imageUri = getIntent().getParcelableExtra("imageUri");
+        boolean shouldOpenCamera = getIntent().getBooleanExtra("open_camera", false);
+        
+        if (shouldOpenCamera) {
+            // ouvrir directement la caméra/galerie
+            CameraUtils.openCamera(this, cameraLauncher, galleryLauncher, imageUri);
+        } else if (imageUri == null) {
+            // si aucune image n'est passée, rediriger vers PictureApplication
+            Intent intent = new Intent(this, PictureApplication.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
         collectionNames = new ArrayList<>();
         collectionMap = new HashMap<>();
         getUserCollections();
         spinner = findViewById(R.id.spinner_collection);
 
+        // recuperer l'id de la collection depuis l'intent
+        int collectionId = getIntent().getIntExtra("collection_id", -1);
+        String collectionName = getIntent().getStringExtra("collection_name");
+
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, collectionNames);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        // associer l'adaptateur au spinner
+        // Ajouter le texte par défaut comme premier élément
+        collectionNames.add(0, "Nom de la collection");
+        collectionMap.put("Nom de la collection", -1);
         spinner.setAdapter(adapter);
 
-        // gerer la selection d'un element
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 selectedCollection = collectionNames.get(position);
                 selectedCollectionId = collectionMap.get(selectedCollection);
-                Toast.makeText(FormObject.this, "selection : " + selectedCollection, Toast.LENGTH_SHORT).show();
+                if (position > 0) { // Ne pas afficher le toast pour le texte par défaut
+                    Toast.makeText(FormObject.this, "selection : " + selectedCollection, Toast.LENGTH_SHORT).show();
+                }
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
             }
         });
 
+        if (collectionId != -1) {
+            collectionMap.put(collectionName, collectionId);
+            collectionNames.add(collectionName);
+            updateSpinner();
+            int position = collectionNames.indexOf(collectionName);
+            if (position >= 0) {
+                spinner.setSelection(position);
+            }
+        }
+
         imageView = findViewById(R.id.imageView);
         editTextName = findViewById(R.id.editTextName);
         editTextDescription = findViewById(R.id.editTextDescription);
-        //editTextTags = findViewById(R.id.editTextTags);
         buttonSubmit = findViewById(R.id.buttonSubmit);
+        buttonCamera = findViewById(R.id.button_camera);
 
-        // recuperer l'uri de l'image passee par l'intent
-        imageUri = getIntent().getParcelableExtra("imageUri");
-        if (imageUri != null) {
-            imageView.setImageURI(imageUri);
-        }
+        // bouton pour ouvrir la caméra/galerie
+        buttonCamera.setOnClickListener(v -> CameraUtils.openCamera(this, cameraLauncher, galleryLauncher, imageUri));
 
         // bouton de validation
         buttonSubmit.setOnClickListener(v -> {
+            if (imageUri == null) {
+                Toast.makeText(this, "veuillez prendre une photo ou en selectionner une", Toast.LENGTH_SHORT).show();
+                return;
+            }
             SendObject();
         });
     }
+
     private void getUserCollections() {
         new Thread(() -> {
             try {

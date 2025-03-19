@@ -87,7 +87,7 @@ public class PictureApplication extends AppCompatActivity {
                     if (selectedImageUri != null) {
                         try {
                             // Créer un nouveau fichier comme pour la caméra
-                            File photoFile = createImageFile();
+                            File photoFile = CameraUtils.createImageFile(this);
                             if (photoFile != null) {
                                 // Copier l'image sélectionnée vers notre fichier
                                 try (InputStream in = getContentResolver().openInputStream(selectedImageUri);
@@ -133,7 +133,7 @@ public class PictureApplication extends AppCompatActivity {
         pictureBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openCamera();
+                CameraUtils.openCamera(PictureApplication.this, cameraLauncher, galleryLauncher, imageUri);
             }
         });
 
@@ -175,52 +175,4 @@ public class PictureApplication extends AppCompatActivity {
             }
         }
     }
-
-    // Fonction pour ouvrir l'application de la caméra
-    private void openCamera() {
-        Log.d("DEBUG", "openCamera() function called");
-
-        // creer le dossier de stockage s'il n'existe pas
-        File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
-        if (!storageDir.exists()) {
-            if (!storageDir.mkdirs()) {
-                Log.e("ERROR", "Failed to create directory");
-                return;
-            }
-        }
-
-        Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-
-        try {
-            File photoFile = createImageFile();
-            if (photoFile != null) {
-                imageUri = FileProvider.getUriForFile(
-                        this, "com.example.projet0406.provider", photoFile);
-
-                // vérifier s'il y a une activité de caméra pour gérer l'intent
-                if (cameraIntent.resolveActivity(getPackageManager()) != null) {
-                    cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, imageUri);
-                    cameraLauncher.launch(cameraIntent);
-                } else {
-                    // si aucune application de caméra n'est disponible, ouvrir la galerie
-                    Intent galleryIntent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-                    galleryLauncher.launch(galleryIntent);
-                }
-            }
-        } catch (IOException e) {
-            Log.e("ERROR", "IOException while creating file: " + e.getMessage());
-            e.printStackTrace();
-            Toast.makeText(this, "Error creating image file", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-
-    // fonction pour créer un fichier image avec un nom unique
-    private File createImageFile() throws IOException {
-        String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());// je génère un timestamp pour donner un nom automatique au fichier
-        String imageFileName = "IMG_" + timeStamp + ".jpg";
-        File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES); // Répertoire de stockage de l'image
-        return new File(storageDir, imageFileName);
-    }
-
 }
