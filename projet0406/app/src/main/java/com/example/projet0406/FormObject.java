@@ -69,7 +69,15 @@ public class FormObject extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_form_object);
 
-        // Initialiser les launchers pour la caméra et la galerie
+        // initialiser tous les elements de l'interface
+        imageView = findViewById(R.id.imageView);
+        editTextName = findViewById(R.id.editTextName);
+        editTextDescription = findViewById(R.id.editTextDescription);
+        buttonSubmit = findViewById(R.id.buttonSubmit);
+        buttonCamera = findViewById(R.id.button_camera);
+        spinner = findViewById(R.id.spinner_collection);
+
+        // initialiser les launchers pour la camera et la galerie
         cameraLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
@@ -116,15 +124,18 @@ public class FormObject extends AppCompatActivity {
             }
         );
 
-        // vérifier si une image a été passée par l'intent
+        // verifier si une image a ete passee par l'intent
         imageUri = getIntent().getParcelableExtra("imageUri");
         boolean shouldOpenCamera = getIntent().getBooleanExtra("open_camera", false);
         
         if (shouldOpenCamera) {
-            // ouvrir directement la caméra/galerie
+            // ouvrir directement la camera/galerie
             CameraUtils.openCamera(this, cameraLauncher, galleryLauncher, imageUri);
-        } else if (imageUri == null) {
-            // si aucune image n'est passée, rediriger vers PictureApplication
+        } else if (imageUri != null) {
+            // si une image est passee, l'afficher
+            imageView.setImageURI(imageUri);
+        } else {
+            // si aucune image n'est passee, rediriger vers pictureapplication
             Intent intent = new Intent(this, PictureApplication.class);
             startActivity(intent);
             finish();
@@ -137,10 +148,10 @@ public class FormObject extends AppCompatActivity {
             return insets;
         });
 
+        // initialiser les collections
         collectionNames = new ArrayList<>();
         collectionMap = new HashMap<>();
         getUserCollections();
-        spinner = findViewById(R.id.spinner_collection);
 
         // recuperer l'id de la collection depuis l'intent
         int collectionId = getIntent().getIntExtra("collection_id", -1);
@@ -148,7 +159,7 @@ public class FormObject extends AppCompatActivity {
 
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, collectionNames);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        // Ajouter le texte par défaut comme premier élément
+        // ajouter le texte par defaut comme premier element
         collectionNames.add(0, "Nom de la collection");
         collectionMap.put("Nom de la collection", -1);
         spinner.setAdapter(adapter);
@@ -158,7 +169,7 @@ public class FormObject extends AppCompatActivity {
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 selectedCollection = collectionNames.get(position);
                 selectedCollectionId = collectionMap.get(selectedCollection);
-                if (position > 0) { // Ne pas afficher le toast pour le texte par défaut
+                if (position > 0) { // ne pas afficher le toast pour le texte par defaut
                     Toast.makeText(FormObject.this, "selection : " + selectedCollection, Toast.LENGTH_SHORT).show();
                 }
             }
@@ -177,13 +188,7 @@ public class FormObject extends AppCompatActivity {
             }
         }
 
-        imageView = findViewById(R.id.imageView);
-        editTextName = findViewById(R.id.editTextName);
-        editTextDescription = findViewById(R.id.editTextDescription);
-        buttonSubmit = findViewById(R.id.buttonSubmit);
-        buttonCamera = findViewById(R.id.button_camera);
-
-        // bouton pour ouvrir la caméra/galerie
+        // bouton pour ouvrir la camera/galerie
         buttonCamera.setOnClickListener(v -> CameraUtils.openCamera(this, cameraLauncher, galleryLauncher, imageUri));
 
         // bouton de validation
@@ -223,7 +228,7 @@ public class FormObject extends AppCompatActivity {
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/json");
 
-                // Obtenir le code de réponse de la requête
+                // obtenir le code de reponse de la requete
                 int responseCode = conn.getResponseCode();
                 InputStreamReader streamReader;
 
@@ -233,7 +238,6 @@ public class FormObject extends AppCompatActivity {
                 } else {
                     streamReader = new InputStreamReader(conn.getErrorStream());
                     Log.d("Collection_name", "reponse fail ");
-
                 }
 
                 BufferedReader in = new BufferedReader(streamReader);
@@ -245,10 +249,10 @@ public class FormObject extends AppCompatActivity {
                 in.close();
                 conn.disconnect();
 
-                //solution provisoir, la réponse renvoi du json mais il manque la dernière } fermante.
+                // solution provisoire, la reponse renvoi du json mais il manque la derniere } fermante
                 response.append("}");
 
-                Log.d("Collection_name", "Réponse brute : " + response.toString());
+                Log.d("Collection_name", "reponse brute : " + response.toString());
 
                 // traiter la reponse json
                 JSONObject jsonResponse = new JSONObject(response.toString());
@@ -261,7 +265,7 @@ public class FormObject extends AppCompatActivity {
                         int collectionId = collection.getInt("id");
                         collectionNames.add(collectionName);
                         collectionMap.put(collectionName, collectionId);
-                        Log.d("Collection_name", "Collection : " + collectionName);
+                        Log.d("Collection_name", "collection : " + collectionName);
                     }
                     runOnUiThread(() -> {
                         updateSpinner(); // met a jour le spinner
