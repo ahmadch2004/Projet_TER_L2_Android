@@ -1,5 +1,6 @@
 package com.example.projet0406;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -66,16 +67,16 @@ public class FormObject extends AppCompatActivity {
 
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, collectionNames);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        // Associer l'adaptateur au Spinner
+        // associer l'adaptateur au spinner
         spinner.setAdapter(adapter);
 
-        // Gérer la sélection d'un élément
+        // gerer la selection d'un element
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 selectedCollection = collectionNames.get(position);
                 selectedCollectionId = collectionMap.get(selectedCollection);
-                Toast.makeText(FormObject.this, "Sélection : " + selectedCollection, Toast.LENGTH_SHORT).show();
+                Toast.makeText(FormObject.this, "selection : " + selectedCollection, Toast.LENGTH_SHORT).show();
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
@@ -88,13 +89,13 @@ public class FormObject extends AppCompatActivity {
         //editTextTags = findViewById(R.id.editTextTags);
         buttonSubmit = findViewById(R.id.buttonSubmit);
 
-        // Récupérer l'URI de l'image passée par l'intent
+        // recuperer l'uri de l'image passee par l'intent
         imageUri = getIntent().getParcelableExtra("imageUri");
         if (imageUri != null) {
             imageView.setImageURI(imageUri);
         }
 
-        // Bouton de validation
+        // bouton de validation
         buttonSubmit.setOnClickListener(v -> {
             SendObject();
         });
@@ -102,23 +103,23 @@ public class FormObject extends AppCompatActivity {
     private void getUserCollections() {
         new Thread(() -> {
             try {
-                // Récupérer le token d'authentification de l'utilisateur depuis les préférences partagées
+                // recuperer le token d'authentification de l'utilisateur depuis les preferences partagees
                 String token = getSharedPreferences("APP_PREFS", MODE_PRIVATE)
                         .getString("auth_token", null);
                 if (token == null) {
-                    runOnUiThread(() -> Toast.makeText(this, "Aucun token trouvé", Toast.LENGTH_SHORT).show());
+                    runOnUiThread(() -> Toast.makeText(this, "aucun token trouve", Toast.LENGTH_SHORT).show());
                     return;
                 }
 
-                // Création de l'URL pour contacter l'API qui retourne les collections de l'utilisateur
+                // creation de l'url pour contacter l'api qui retourne les collections de l'utilisateur
                 int userId = getSharedPreferences("APP_PREFS", MODE_PRIVATE).getInt("user_id", -1);
-//              Vérifier que l'ID est valide avant d'envoyer la requête
+                // verifier que l'id est valide avant d'envoyer la requete
                 String url_txt ="0";
                 if (userId != -1) {
                     url_txt = "http://10.11.25.161:80/api/user/" + userId + "/collections";
-                    Log.d("Collection_name", "URL utilisée : " + url_txt);
+                    Log.d("Collection_name", "url utilisee : " + url_txt);
                 }else{
-                    Log.d("Collection_name", "URL non construite, userID = -1");
+                    Log.d("Collection_name", "url non construite, userid = -1");
                 }
                 URL url = new URL(url_txt);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -153,7 +154,7 @@ public class FormObject extends AppCompatActivity {
 
                 Log.d("Collection_name", "Réponse brute : " + response.toString());
 
-                // Traiter la réponse JSON
+                // traiter la reponse json
                 JSONObject jsonResponse = new JSONObject(response.toString());
                 if (jsonResponse.getString("status").equals("success")) {
                     JSONArray collections = jsonResponse.getJSONArray("data");
@@ -167,18 +168,18 @@ public class FormObject extends AppCompatActivity {
                         Log.d("Collection_name", "Collection : " + collectionName);
                     }
                     runOnUiThread(() -> {
-                        updateSpinner(); // Mets à jour le spinner
-                        Log.d("Collection_name", " Spinner mis à jour");
+                        updateSpinner(); // met a jour le spinner
+                        Log.d("Collection_name", "spinner mis a jour");
                     });
                 } else {
-                    runOnUiThread(() -> Toast.makeText(this, "Erreur lors de la récupération des collections", Toast.LENGTH_SHORT).show());
-                    Log.d("Collection_name", " erreur lors de la recup des collections");
+                    runOnUiThread(() -> Toast.makeText(this, "erreur lors de la recuperation des collections", Toast.LENGTH_SHORT).show());
+                    Log.d("Collection_name", "erreur lors de la recup des collections");
                 }
 
             } catch (Exception e) {
                 e.printStackTrace();
-                runOnUiThread(() -> Toast.makeText(this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show());
-                Log.d("Collection_name", " erreur " + e.getMessage());
+                runOnUiThread(() -> Toast.makeText(this, "erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                Log.d("Collection_name", "erreur " + e.getMessage());
             }
         }).start();
     }
@@ -189,15 +190,15 @@ public class FormObject extends AppCompatActivity {
     public void SendObject() {
         new Thread(() -> {
             try {
-                // Récupérer le token d'authentification
+                // recuperer le token d'authentification
                 String token = getSharedPreferences("APP_PREFS", MODE_PRIVATE)
                         .getString("auth_token", null);
                 if (token == null) {
-                    runOnUiThread(() -> Toast.makeText(this, "Aucun token trouvé", Toast.LENGTH_SHORT).show());
+                    runOnUiThread(() -> Toast.makeText(this, "aucun token trouve", Toast.LENGTH_SHORT).show());
                     return;
                 }
 
-                // Construire l'URL de l'API
+                // construire l'url de l'api
                 String urlTxt = "http://10.11.25.161:80/api/collections/" + selectedCollectionId + "/objet";
                 URL url = new URL(urlTxt);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
@@ -209,24 +210,24 @@ public class FormObject extends AppCompatActivity {
                 conn.setRequestProperty("Connection", "Keep-Alive");
                 conn.setRequestProperty("ENCTYPE", "multipart/form-data");
 
-                // Définition de la frontière pour le multipart
+                // definition de la frontiere pour le multipart
                 String boundary = "*****";
                 conn.setRequestProperty("Content-Type", "multipart/form-data;boundary=" + boundary);
 
                 OutputStream outputStream = conn.getOutputStream();
                 PrintWriter writer = new PrintWriter(new OutputStreamWriter(outputStream, "UTF-8"), true);
 
-                // Ajouter le nom de l'objet
+                // ajouter le nom de l'objet
                 writer.append("--" + boundary).append("\r\n");
                 writer.append("Content-Disposition: form-data; name=\"nom_objet\"").append("\r\n\r\n");
                 writer.append(editTextName.getText().toString()).append("\r\n");
 
-                // Ajouter la description
+                // ajouter la description
                 writer.append("--" + boundary).append("\r\n");
                 writer.append("Content-Disposition: form-data; name=\"description_objet\"").append("\r\n\r\n");
                 writer.append(editTextDescription.getText().toString()).append("\r\n");
 
-                // Ajouter l'image si elle est sélectionnée
+                // ajouter l'image si elle est selectionnee
                 if (imageUri != null) {
                     InputStream inputStream = getContentResolver().openInputStream(imageUri);
                     writer.append("--" + boundary).append("\r\n");
@@ -244,20 +245,20 @@ public class FormObject extends AppCompatActivity {
                     writer.append("\r\n");
                 }
 
-                // Fin de la requête
+                // fin de la requete
                 writer.append("--" + boundary + "--").append("\r\n");
                 writer.flush();
                 writer.close();
 
-                // Lire la réponse du serveur
+                // lire la reponse du serveur
                 int responseCode = conn.getResponseCode();
                 InputStreamReader streamReader;
                 if (responseCode == HttpURLConnection.HTTP_CREATED || responseCode == HttpURLConnection.HTTP_OK) {
                     streamReader = new InputStreamReader(conn.getInputStream());
-                    Log.d("SendObject", "Objet créé avec succès !");
+                    Log.d("SendObject", "objet cree avec succes !");
                 } else {
                     streamReader = new InputStreamReader(conn.getErrorStream());
-                    Log.d("SendObject", "Erreur lors de la création de l'objet");
+                    Log.d("SendObject", "erreur lors de la creation de l'objet");
                 }
 
                 BufferedReader in = new BufferedReader(streamReader);
@@ -273,15 +274,19 @@ public class FormObject extends AppCompatActivity {
 
                 runOnUiThread(() -> {
                     if (responseCode == HttpURLConnection.HTTP_CREATED || responseCode == HttpURLConnection.HTTP_OK) {
-                        Toast.makeText(this, "Objet créé avec succès !", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "objet cree avec succes !", Toast.LENGTH_SHORT).show();
+                        // redirection vers la page de collection
+                        Intent intent = new Intent(FormObject.this, CollectionGallery.class);
+                        startActivity(intent);
+                        finish(); // ferme l'activite formobject
                     } else {
-                        Toast.makeText(this, "Erreur lors de la création de l'objet", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "erreur lors de la creation de l'objet", Toast.LENGTH_SHORT).show();
                     }
                 });
 
             } catch (Exception e) {
                 e.printStackTrace();
-                runOnUiThread(() -> Toast.makeText(this, "Erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> Toast.makeText(this, "erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show());
                 Log.d("SendObject", "Erreur : " + e.getMessage());
             }
         }).start();

@@ -48,6 +48,7 @@ public class PictureApplication extends AppCompatActivity {
     private static final int rqCodeGallery = 23; // Code de requête pour sélectionner une image depuis la galerie
     Button pictureBtn;
     Button collectionBtn;
+    Button disconnectBtn;
     private Uri imageUri; // URI pour stocker l'image capturée (au lieu d'utiliser une bitmap qui diminue la qualité de la photo)
     private ActivityResultLauncher<Intent> cameraLauncher;
     private ActivityResultLauncher<Intent> galleryLauncher;
@@ -123,6 +124,7 @@ public class PictureApplication extends AppCompatActivity {
 
         pictureBtn = findViewById(R.id.button_camera);
         collectionBtn = findViewById(R.id.button_collections);
+        disconnectBtn = findViewById(R.id.button_disconnect);
 
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 100);
@@ -133,15 +135,7 @@ public class PictureApplication extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 openCamera();
-
-                //pour tests
-                //Intent intent = new Intent(PictureApplication.this, FormObject.class);
-                //startActivity(intent);
-
-
             }
-
-
         });
 
         collectionBtn.setOnClickListener(new View.OnClickListener(){
@@ -149,6 +143,25 @@ public class PictureApplication extends AppCompatActivity {
             public void onClick(View view) {
                 Intent Collection_intent = new Intent(PictureApplication.this, CollectionGallery.class);
                 startActivity(Collection_intent);
+            }
+        });
+
+        // gestion du bouton de déconnexion
+        disconnectBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // effacer les données de l'utilisateur des SharedPreferences
+                getSharedPreferences("APP_PREFS", MODE_PRIVATE)
+                    .edit()
+                    .remove("auth_token")
+                    .remove("user_id")
+                    .apply();
+
+                // rediriger vers la page de connexion
+                Intent loginIntent = new Intent(PictureApplication.this, Login.class);
+                loginIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(loginIntent);
+                finish();
             }
         });
     }
@@ -185,12 +198,12 @@ public class PictureApplication extends AppCompatActivity {
                 imageUri = FileProvider.getUriForFile(
                         this, "com.example.projet0406.provider", photoFile);
 
-                // Vérifier s'il y a une activité de caméra pour gérer l'intent
+                // vérifier s'il y a une activité de caméra pour gérer l'intent
                 if (cameraIntent.resolveActivity(getPackageManager()) != null) {
                     cameraIntent.putExtra(MediaStore.EXTRA_OUTPUT, imageUri);
                     cameraLauncher.launch(cameraIntent);
                 } else {
-                    // Si aucune application de caméra n'est disponible, ouvrir la galerie
+                    // si aucune application de caméra n'est disponible, ouvrir la galerie
                     Intent galleryIntent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
                     galleryLauncher.launch(galleryIntent);
                 }
@@ -203,7 +216,7 @@ public class PictureApplication extends AppCompatActivity {
     }
 
 
-    // Fonction pour créer un fichier image avec un nom unique
+    // fonction pour créer un fichier image avec un nom unique
     private File createImageFile() throws IOException {
         String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(new Date());// je génère un timestamp pour donner un nom automatique au fichier
         String imageFileName = "IMG_" + timeStamp + ".jpg";
