@@ -2,7 +2,6 @@ package com.example.projet0406;
 
 import android.app.AlertDialog;
 
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -113,32 +112,25 @@ public class CollectionGallery extends AppCompatActivity {
 
 
     private void createCollection(String name, int isPrivate) {
+        // Créer un nouveau thread pour exécuter la requête HTTP sans bloquer l'UI
         new Thread(() -> {
             String responseMessage = "";
 
             try {
-                SharedPreferences prefs = getSharedPreferences("APP_PREFS", MODE_PRIVATE);
-                String token = prefs.getString("auth_token", "");
-
-                if (token.isEmpty()) {
-                    runOnUiThread(() -> Toast.makeText(CollectionGallery.this, "Token non trouvé, veuillez vous reconnecter.", Toast.LENGTH_SHORT).show());
-                    return;
-                }
 
                 // Construire l'URL de l'API
-                String apiUrl = "http://10.11.25.161:80/api/collection";
+                String apiUrl = "http://10.11.25.161:80/api/create/collection";
                 URL url = new URL(apiUrl);
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("POST");
                 connection.setRequestProperty("Content-Type", "application/json");
                 connection.setRequestProperty("Accept", "application/json");
-                connection.setRequestProperty("Authorization", "Bearer " + token); // 🔥 Ajouter le token ici
                 connection.setDoOutput(true);
 
                 // Créer le corps de la requête avec les données à envoyer
                 JSONObject jsonBody = new JSONObject();
-                jsonBody.put("nom_collection", name);  // Nom de la collection
-                jsonBody.put("visibilite", isPrivate == 1);  // true si public, false si privé
+                jsonBody.put("nom", name);  // Nom de la collection
+                jsonBody.put("prive", isPrivate);  // Visibilité (1 pour privé, 0 pour public)
 
                 // Convertir le corps de la requête en bytes
                 byte[] outputInBytes = jsonBody.toString().getBytes("UTF-8");
@@ -165,13 +157,11 @@ public class CollectionGallery extends AppCompatActivity {
             final String finalResponseMessage = responseMessage;
             runOnUiThread(() -> {
                 Toast.makeText(CollectionGallery.this, finalResponseMessage, Toast.LENGTH_SHORT).show();
-                if (finalResponseMessage.contains("succès")) {
-                    loadCollections();
-                }
+                loadCollections();
+
             });
         }).start(); // Lancer le thread
     }
-
     public boolean onSupportNavigateUp() {
         finish(); // Ferme l'activité et revient à la précédente
         return true;
