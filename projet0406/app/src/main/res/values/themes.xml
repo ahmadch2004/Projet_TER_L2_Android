@@ -1,9 +1,25 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Projet0406" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Base Theme -->
+    <style name="Base.Theme.Projet0406" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">#150426</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:windowBackground">#150426</item>
+
+        <!-- Appliquer la Toolbar personnalisée -->
+        <item name="toolbarStyle">@style/CustomToolbar</item>
     </style>
 
     <style name="Theme.Projet0406" parent="Base.Theme.Projet0406" />
+
+    <!-- Style de la Toolbar -->
+    <style name="CustomToolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">#150426</item>
+        <item name="titleTextColor">@android:color/transparent</item>
+        <item name="android:elevation">4dp</item>  <!-- Ombre -->
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="colorPrimary">#150426</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+    </style>
+
 </resources>

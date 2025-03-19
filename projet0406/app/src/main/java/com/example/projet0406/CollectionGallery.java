@@ -117,15 +117,9 @@ public class CollectionGallery extends AppCompatActivity {
             String responseMessage = "";
 
             try {
-                // Récupérer l'ID de l'utilisateur
-                int userId = getSharedPreferences("APP_PREFS", MODE_PRIVATE).getInt("user_id", -1);
-                if (userId == -1) {
-                    runOnUiThread(() -> Toast.makeText(CollectionGallery.this, "Utilisateur non trouvé", Toast.LENGTH_SHORT).show());
-                    return;
-                }
 
                 // Construire l'URL de l'API
-                String apiUrl = "http://10.11.25.161:80/api/create/collection/user/" + userId;
+                String apiUrl = "http://10.11.25.161:80/api/create/collection";
                 URL url = new URL(apiUrl);
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("POST");
@@ -167,5 +161,9 @@ public class CollectionGallery extends AppCompatActivity {
 
             });
         }).start(); // Lancer le thread
+    }
+    public boolean onSupportNavigateUp() {
+        finish(); // Ferme l'activité et revient à la précédente
+        return true;
     }
 }

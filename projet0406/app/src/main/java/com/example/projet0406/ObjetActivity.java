@@ -56,4 +56,8 @@ public class ObjetActivity extends AppCompatActivity {
             }
         }
     }
+    public boolean onSupportNavigateUp() {
+        finish(); // Ferme l'activité et revient à la précédente
+        return true;
+    }
 }

@@ -77,7 +77,6 @@ public class PictureApplication extends AppCompatActivity {
                 }
             }
         );
-
         // Initialiser le launcher pour la galerie
         galleryLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),

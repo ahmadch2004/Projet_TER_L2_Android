@@ -40,7 +40,8 @@
             android:exported="false" />
         <activity
             android:name=".ObjetActivity"
-            android:exported="false"/>
+            android:parentActivityName=".CollectionGallery"/>
+
 
         <provider
             android:name="androidx.core.content.FileProvider"
