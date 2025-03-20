@@ -112,20 +112,25 @@ public class CollectionGallery extends AppCompatActivity {
 
 
     private void createCollection(String name, int isPrivate) {
-        // Créer un nouveau thread pour exécuter la requête HTTP sans bloquer l'UI
         new Thread(() -> {
             String responseMessage = "";
 
             try {
-
+                // Récupérer l'ID de l'utilisateur
+                int userId = getSharedPreferences("APP_PREFS", MODE_PRIVATE).getInt("user_id", -1);
+                if (userId == -1) {
+                    runOnUiThread(() -> Toast.makeText(CollectionGallery.this, "Utilisateur non trouvé", Toast.LENGTH_SHORT).show());
+                    return;
+                }
                 // Construire l'URL de l'API
-                String apiUrl = "http://10.11.25.161:80/api/create/collection";
+                String apiUrl = "http://10.11.25.161:80/api/create/collection/user/" + userId;
                 URL url = new URL(apiUrl);
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("POST");
                 connection.setRequestProperty("Content-Type", "application/json");
                 connection.setRequestProperty("Accept", "application/json");
                 connection.setDoOutput(true);
+
 
                 // Créer le corps de la requête avec les données à envoyer
                 JSONObject jsonBody = new JSONObject();
