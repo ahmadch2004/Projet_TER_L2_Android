@@ -2,6 +2,7 @@ package com.example.projet0406;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -111,6 +112,13 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("DELETE");
                 conn.setRequestProperty("Content-Type", "application/json");
+
+                SharedPreferences prefs = context.getSharedPreferences("APP_PREFS", Context.MODE_PRIVATE);
+                String token = prefs.getString("auth_token", "");
+                Log.d("DELETE_REQUEST", "Token : " + token);
+
+                conn.setRequestProperty("Authorization", "Bearer " + token);
+
                 conn.setDoInput(true);
 
                 // Vérifier la réponse
@@ -140,6 +148,7 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
             }
         }).start();
     }
+
 
 
 }
