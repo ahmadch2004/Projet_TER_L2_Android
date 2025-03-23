@@ -2,6 +2,7 @@ package com.example.projet0406;
 
 import android.app.AlertDialog;
 
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -96,7 +97,10 @@ public class CollectionGallery extends AppCompatActivity {
 
         AlertDialog dialog = builder.create();
         dialog.show();
-
+        dialog.setOnShowListener(dialogInterface -> {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.RED);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.GRAY);
+        });
         btnSave.setOnClickListener(v -> {
             String collectionName = editTextName.getText().toString().trim();
             boolean isPrivate = switchPrivate.isChecked(); // true = 1 (privé), false = 0 (public)

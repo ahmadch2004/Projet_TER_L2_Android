@@ -43,4 +43,13 @@
         android:layout_marginTop="8dp"
         android:elevation="4dp"/>
 
+    <Button
+        android:id="@+id/btnDeleteObject"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Supprimer l'objet"
+        android:textColor="@color/white"
+        android:layout_marginTop="20dp"/>
+
+
 </LinearLayout>

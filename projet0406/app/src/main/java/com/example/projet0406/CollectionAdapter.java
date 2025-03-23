@@ -148,8 +148,5 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
             }
         }).start();
     }
-
-
-
 }
 

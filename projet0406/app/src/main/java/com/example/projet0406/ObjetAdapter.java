@@ -56,6 +56,7 @@ public class ObjetAdapter extends RecyclerView.Adapter<ObjetAdapter.ObjetViewHol
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, ObjetActivity.class);
             intent.putExtra("nomObjet", objet.getNomObjet());
+            intent.putExtra("idObjet", objet.getId());
             intent.putExtra("descriptionObjet", objet.getDescriptionObjet());
             intent.putExtra("imageBase64", objet.getImageBase64());
             context.startActivity(intent);
