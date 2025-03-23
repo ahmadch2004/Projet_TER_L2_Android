@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
+import java.util.ArrayList;
 
 public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.CollectionViewHolder> {
     private Context context;
@@ -18,7 +19,7 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
 
     public CollectionAdapter(Context context, List<Collection> collections) {
         this.context = context;
-        this.collections = collections;
+        this.collections = collections != null ? collections : new ArrayList<>();
     }
 
     @NonNull
@@ -30,32 +31,39 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
 
     @Override
     public void onBindViewHolder(@NonNull CollectionViewHolder holder, int position) {
+        if (collections == null || position >= collections.size()) {
+            return;
+        }
+
         Collection collection = collections.get(position);
+        if (collection == null) {
+            return;
+        }
 
         // affichage du nom de la collection
         holder.collectionName.setText(collection.getNomCollection());
 
         // configuration du RecyclerView des objets
-        ObjetAdapter objetAdapter = new ObjetAdapter(context, collection.getObjets());
-        holder.recyclerViewObjets.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
-        holder.recyclerViewObjets.setAdapter(objetAdapter);
+        List<Objet> objets = collection.getObjets();
+        if (objets != null) {
+            ObjetAdapter objetAdapter = new ObjetAdapter(context, objets);
+            holder.recyclerViewObjets.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
+            holder.recyclerViewObjets.setAdapter(objetAdapter);
+        }
 
-        // ajout du clic sur l'élément de la collection
+        // ajout du clic sur l'element de la collection
         holder.itemView.setOnClickListener(v -> {
-            if (collection.getObjets().isEmpty()) {
-                // si la collection est vide, ouvrir directement la caméra/galerie
-                Intent intent = new Intent(context, FormObject.class);
-                intent.putExtra("collection_id", collection.getId());
-                intent.putExtra("collection_name", collection.getNomCollection());
-                intent.putExtra("open_camera", true); // flag pour indiquer d'ouvrir la caméra
-                context.startActivity(intent);
-            }
+            Intent intent = new Intent(context, FormObject.class);
+            intent.putExtra("collection_id", collection.getId());
+            intent.putExtra("collection_name", collection.getNomCollection());
+            intent.putExtra("open_camera", true);
+            context.startActivity(intent);
         });
     }
 
     @Override
     public int getItemCount() {
-        return collections.size();
+        return collections != null ? collections.size() : 0;
     }
 
     public static class CollectionViewHolder extends RecyclerView.ViewHolder {

@@ -4,7 +4,7 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:padding="8dp"
-    android:background="#3B185F"
+    android:background="#028B96"
     android:elevation="4dp">
 
     <ImageView
@@ -12,7 +12,7 @@
         android:layout_width="50dp"
         android:layout_height="50dp"
         android:scaleType="centerCrop"
-        android:background="#3B185F" />
+        android:background="#028B96" />
 
     <TextView
         android:id="@+id/objet_name"

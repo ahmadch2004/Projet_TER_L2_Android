@@ -165,32 +165,38 @@ public class FormObject extends AppCompatActivity {
 
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, collectionNames);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        // ajouter le texte par defaut comme premier element
-        collectionNames.add(0, "Nom de la collection");
-        collectionMap.put("Nom de la collection", -1);
         spinner.setAdapter(adapter);
 
         spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 selectedCollection = collectionNames.get(position);
-                selectedCollectionId = collectionMap.get(selectedCollection);
-                if (position > 0) { // ne pas afficher le toast pour le texte par defaut
-                    Toast.makeText(FormObject.this, "selection : " + selectedCollection, Toast.LENGTH_SHORT).show();
+                Integer collectionId = collectionMap.get(selectedCollection);
+                if (collectionId != null) {
+                    selectedCollectionId = collectionId;
+                    Log.d("Collection", "Collection selectionnee: " + selectedCollection + " (ID: " + selectedCollectionId + ")");
                 }
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
+                selectedCollectionId = -1;
+                Log.d("Collection", "Aucune collection selectionnee");
             }
         });
 
-        if (collectionId != -1) {
+        if (collectionId != -1 && collectionName != null) {
+            Log.d("Collection", "Tentative de selection de la collection: " + collectionName + " (ID: " + collectionId + ")");
             collectionMap.put(collectionName, collectionId);
-            collectionNames.add(collectionName);
+            if (!collectionNames.contains(collectionName)) {
+                collectionNames.add(collectionName);
+            }
             updateSpinner();
             int position = collectionNames.indexOf(collectionName);
             if (position >= 0) {
                 spinner.setSelection(position);
+                Log.d("Collection", "Collection preselectionee: " + collectionName + " a la position " + position);
+            } else {
+                Log.e("Collection", "Position non trouvee pour la collection: " + collectionName);
             }
         }
 
@@ -294,18 +300,39 @@ public class FormObject extends AppCompatActivity {
     }
 
     public void SendObject() {
+        // validation des champs
+        if (selectedCollectionId == -1) {
+            Toast.makeText(this, "Veuillez selectionner une collection", Toast.LENGTH_SHORT).show();
+            Log.e("SendObject", "Tentative d'envoi sans collection valide. ID: " + selectedCollectionId + ", Nom: " + selectedCollection);
+            return;
+        }
+
+        String nomObjet = editTextName.getText().toString().trim();
+        if (nomObjet.isEmpty()) {
+            Toast.makeText(this, "Veuillez entrer un nom pour l'objet", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        if (imageUri == null) {
+            Toast.makeText(this, "Veuillez ajouter une image", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Log.d("SendObject", "Debut de l'envoi - Collection ID: " + selectedCollectionId + ", Nom collection: " + selectedCollection + ", Nom objet: " + nomObjet);
+
         new Thread(() -> {
             try {
                 // recuperer le token d'authentification
                 String token = getSharedPreferences("APP_PREFS", MODE_PRIVATE)
                         .getString("auth_token", null);
                 if (token == null) {
-                    runOnUiThread(() -> Toast.makeText(this, "aucun token trouve", Toast.LENGTH_SHORT).show());
+                    runOnUiThread(() -> Toast.makeText(this, "Erreur d'authentification", Toast.LENGTH_SHORT).show());
                     return;
                 }
 
                 // construire l'url de l'api
                 String urlTxt = "http://10.11.25.161:80/api/collections/" + selectedCollectionId + "/objet";
+                Log.d("SendObject", "URL de l'API: " + urlTxt);
                 URL url = new URL(urlTxt);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
@@ -314,86 +341,108 @@ public class FormObject extends AppCompatActivity {
                 conn.setDoOutput(true);
                 conn.setDoInput(true);
                 conn.setRequestProperty("Connection", "Keep-Alive");
-                conn.setRequestProperty("ENCTYPE", "multipart/form-data");
 
                 // definition de la frontiere pour le multipart
-                String boundary = "*****";
-                conn.setRequestProperty("Content-Type", "multipart/form-data;boundary=" + boundary);
+                String boundary = "----WebKitFormBoundary" + System.currentTimeMillis();
+                conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+
+                Log.d("SendObject", "Headers configures - Token: " + token.substring(0, Math.min(token.length(), 10)) + "...");
 
                 OutputStream outputStream = conn.getOutputStream();
                 PrintWriter writer = new PrintWriter(new OutputStreamWriter(outputStream, "UTF-8"), true);
 
                 // ajouter le nom de l'objet
-                writer.append("--" + boundary).append("\r\n");
-                writer.append("Content-Disposition: form-data; name=\"nom_objet\"").append("\r\n\r\n");
-                writer.append(editTextName.getText().toString()).append("\r\n");
+                writer.append("--").append(boundary).append("\r\n");
+                writer.append("Content-Disposition: form-data; name=\"nom_objet\"").append("\r\n");
+                writer.append("Content-Type: text/plain; charset=UTF-8").append("\r\n");
+                writer.append("\r\n");
+                writer.append(nomObjet).append("\r\n");
 
                 // ajouter la description
-                writer.append("--" + boundary).append("\r\n");
-                writer.append("Content-Disposition: form-data; name=\"description_objet\"").append("\r\n\r\n");
-                writer.append(editTextDescription.getText().toString()).append("\r\n");
+                writer.append("--").append(boundary).append("\r\n");
+                writer.append("Content-Disposition: form-data; name=\"description_objet\"").append("\r\n");
+                writer.append("Content-Type: text/plain; charset=UTF-8").append("\r\n");
+                writer.append("\r\n");
+                writer.append(editTextDescription.getText().toString().trim()).append("\r\n");
 
-                // ajouter l'image si elle est selectionnee
-                if (imageUri != null) {
-                    InputStream inputStream = getContentResolver().openInputStream(imageUri);
-                    writer.append("--" + boundary).append("\r\n");
-                    writer.append("Content-Disposition: form-data; name=\"image\"; filename=\"image.jpg\"").append("\r\n");
-                    writer.append("Content-Type: image/jpeg").append("\r\n\r\n");
-                    writer.flush();
+                Log.d("SendObject", "Donnees textuelles ajoutees - Nom: " + nomObjet);
 
-                    byte[] buffer = new byte[1024];
-                    int bytesRead;
-                    while ((bytesRead = inputStream.read(buffer)) != -1) {
-                        outputStream.write(buffer, 0, bytesRead);
+                // ajouter l'image
+                writer.append("--").append(boundary).append("\r\n");
+                writer.append("Content-Disposition: form-data; name=\"image\"; filename=\"image.jpg\"").append("\r\n");
+                writer.append("Content-Type: image/jpeg").append("\r\n");
+                writer.append("\r\n");
+                writer.flush();
+
+                Log.d("SendObject", "Debut de l'envoi de l'image depuis URI: " + imageUri);
+
+                // ecrire l'image
+                try (InputStream inputStream = getContentResolver().openInputStream(imageUri)) {
+                    if (inputStream != null) {
+                        byte[] buffer = new byte[4096];
+                        int bytesRead;
+                        int totalBytes = 0;
+                        while ((bytesRead = inputStream.read(buffer)) != -1) {
+                            outputStream.write(buffer, 0, bytesRead);
+                            totalBytes += bytesRead;
+                        }
+                        outputStream.flush();
+                        Log.d("SendObject", "Image envoyee: " + totalBytes + " bytes");
                     }
-                    outputStream.flush();
-                    inputStream.close();
-                    writer.append("\r\n");
                 }
 
-                // fin de la requete
-                writer.append("--" + boundary + "--").append("\r\n");
+                writer.append("\r\n");
+                writer.append("--").append(boundary).append("--").append("\r\n");
                 writer.flush();
                 writer.close();
 
-                // lire la reponse du serveur
+                // obtenir la reponse du serveur
                 int responseCode = conn.getResponseCode();
-                InputStreamReader streamReader;
-                if (responseCode == HttpURLConnection.HTTP_CREATED || responseCode == HttpURLConnection.HTTP_OK) {
-                    streamReader = new InputStreamReader(conn.getInputStream());
-                    Log.d("SendObject", "objet cree avec succes !");
+                Log.d("SendObject", "Code de reponse: " + responseCode);
+
+                // Lire la reponse, que ce soit une erreur ou un succes
+                InputStream responseStream;
+                if (responseCode >= 400) {
+                    responseStream = conn.getErrorStream();
+                    Log.e("SendObject", "Erreur detectee, lecture du flux d'erreur");
                 } else {
-                    streamReader = new InputStreamReader(conn.getErrorStream());
-                    Log.d("SendObject", "erreur lors de la creation de l'objet");
+                    responseStream = conn.getInputStream();
                 }
 
-                BufferedReader in = new BufferedReader(streamReader);
+                BufferedReader in = new BufferedReader(new InputStreamReader(responseStream));
                 StringBuilder response = new StringBuilder();
                 String inputLine;
                 while ((inputLine = in.readLine()) != null) {
                     response.append(inputLine);
                 }
                 in.close();
-                conn.disconnect();
+                
+                String responseBody = response.toString();
+                Log.d("SendObject", "Reponse complete du serveur: " + responseBody);
 
-                Log.d("SendObject", "Réponse serveur : " + response.toString());
+                conn.disconnect();
 
                 runOnUiThread(() -> {
                     if (responseCode == HttpURLConnection.HTTP_CREATED || responseCode == HttpURLConnection.HTTP_OK) {
-                        Toast.makeText(this, "objet cree avec succes !", Toast.LENGTH_SHORT).show();
-                        // redirection vers la page de collection
+                        Toast.makeText(this, "Objet cree avec succes !", Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(FormObject.this, CollectionGallery.class);
                         startActivity(intent);
-                        finish(); // ferme l'activite formobject
+                        finish();
                     } else {
-                        Toast.makeText(this, "erreur lors de la creation de l'objet", Toast.LENGTH_SHORT).show();
+                        String errorMessage = "Erreur lors de la creation de l'objet (Code: " + responseCode + ")\n";
+                        if (!responseBody.isEmpty()) {
+                            errorMessage += "Details: " + responseBody;
+                        }
+                        Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
+                        Log.e("SendObject", "Erreur complete: " + errorMessage);
                     }
                 });
 
             } catch (Exception e) {
                 e.printStackTrace();
-                runOnUiThread(() -> Toast.makeText(this, "erreur : " + e.getMessage(), Toast.LENGTH_SHORT).show());
-                Log.d("SendObject", "Erreur : " + e.getMessage());
+                String errorMessage = "Erreur : " + e.getMessage();
+                Log.e("SendObject", "Exception complete: ", e);
+                runOnUiThread(() -> Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show());
             }
         }).start();
     }
