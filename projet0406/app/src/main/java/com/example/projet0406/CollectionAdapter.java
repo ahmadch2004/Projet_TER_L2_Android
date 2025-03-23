@@ -104,7 +104,7 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
         new Thread(() -> {
             try {
                 // URL de ton API Laravel
-                String urlString = "http://10.11.25.161/collections/" + collection.getId();
+                String urlString = "http://10.11.25.161/api/collections/" + collection.getId();
                 Log.d("DELETE_REQUEST", "URL: " + urlString);
 
                 URL url = new URL(urlString);
