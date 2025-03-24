@@ -1,9 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="8dp"
-    android:background="#150426"
+    android:background="#000066"
+    android:layout_marginBottom="8dp"
     android:elevation="4dp">
 
     <TextView
@@ -28,7 +30,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/objets_recycler_view"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="200dp"
         android:orientation="horizontal"
         android:scrollbars="horizontal" />
 </LinearLayout>

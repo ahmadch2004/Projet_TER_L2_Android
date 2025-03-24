@@ -3,6 +3,7 @@ package com.example.projet0406;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Base64;
 import android.util.Log;
@@ -73,7 +74,13 @@ public class ObjetActivity extends AppCompatActivity {
         builder.setMessage("Voulez-vous vraiment supprimer cet objet ?");
         builder.setPositiveButton("Oui", (dialog, which) -> supprimerObjet(objetId));
         builder.setNegativeButton("Annuler", (dialog, which) -> dialog.dismiss());
-        builder.show();
+        
+        AlertDialog dialog = builder.create();
+        dialog.show();
+        
+        // Styliser les boutons du dialogue
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.RED);
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.GRAY);
     }
 
     // Fonction pour supprimer un objet via HTTP DELETE
