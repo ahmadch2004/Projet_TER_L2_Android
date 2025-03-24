@@ -2,6 +2,7 @@ package com.example.projet0406;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Base64;
@@ -33,6 +34,12 @@ public class ObjetAdapter extends RecyclerView.Adapter<ObjetAdapter.ObjetViewHol
 
     @Override
     public void onBindViewHolder(@NonNull ObjetViewHolder holder, int position) {
+        int screenWidth = Resources.getSystem().getDisplayMetrics().widthPixels;
+        ViewGroup.LayoutParams layoutParams = holder.itemView.getLayoutParams();
+        layoutParams.width = screenWidth / 3;  // 3 objets par ligne
+        holder.itemView.setLayoutParams(layoutParams);
+
+        // Logique d'affichage des objets
         Objet objet = objets.get(position);
         holder.objetName.setText(objet.getNomObjet());
 
