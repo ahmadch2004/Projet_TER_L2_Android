@@ -3,6 +3,8 @@ package com.example.projet0406;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Matrix;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.util.Log;
@@ -46,12 +48,68 @@ import java.util.Locale;
 public class PictureApplication extends AppCompatActivity {
     private static final int rqCode = 22;// Code de requête pour la capture d'image
     private static final int rqCodeGallery = 23; // Code de requête pour sélectionner une image depuis la galerie
+    private static final int MAX_IMAGE_DIMENSION = 1024;
+    private static final int COMPRESSION_QUALITY = 70;
     Button pictureBtn;
     Button collectionBtn;
     Button disconnectBtn;
     private Uri imageUri; // URI pour stocker l'image capturée (au lieu d'utiliser une bitmap qui diminue la qualité de la photo)
     private ActivityResultLauncher<Intent> cameraLauncher;
     private ActivityResultLauncher<Intent> galleryLauncher;
+
+    private Uri compressImage(Uri sourceUri) {
+        try {
+            // Create a new file for the compressed image
+            File compressedFile = CameraUtils.createImageFile(this);
+            if (compressedFile == null) return null;
+
+            // Read the original image
+            Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), sourceUri);
+            if (originalBitmap == null) return null;
+
+            // Check if the image is from camera (by checking if the URI starts with "content://com.android.providers.media.documents")
+            boolean isFromCamera = sourceUri.toString().startsWith("content://com.android.providers.media.documents");
+            
+            // Rotate the image if it's from camera
+            if (isFromCamera) {
+                Matrix matrix = new Matrix();
+                matrix.postRotate(90);
+                originalBitmap = Bitmap.createBitmap(originalBitmap, 0, 0, 
+                    originalBitmap.getWidth(), originalBitmap.getHeight(), matrix, true);
+            }
+
+            // Calculate new dimensions if needed
+            int width = originalBitmap.getWidth();
+            int height = originalBitmap.getHeight();
+            if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
+                float ratio = Math.min(
+                    (float) MAX_IMAGE_DIMENSION / width,
+                    (float) MAX_IMAGE_DIMENSION / height
+                );
+                width = Math.round(width * ratio);
+                height = Math.round(height * ratio);
+            }
+
+            // Create a new bitmap with the calculated dimensions
+            Bitmap resizedBitmap = Bitmap.createScaledBitmap(originalBitmap, width, height, true);
+
+            // Save the compressed image
+            try (FileOutputStream out = new FileOutputStream(compressedFile)) {
+                resizedBitmap.compress(Bitmap.CompressFormat.JPEG, COMPRESSION_QUALITY, out);
+            }
+
+            // Clean up
+            originalBitmap.recycle();
+            resizedBitmap.recycle();
+
+            // Return URI for the compressed file
+            return FileProvider.getUriForFile(this, "com.example.projet0406.provider", compressedFile);
+        } catch (IOException e) {
+            Log.e("ERROR", "Error compressing image: " + e.getMessage());
+            e.printStackTrace();
+            return null;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,10 +127,47 @@ public class PictureApplication extends AppCompatActivity {
             result -> {
                 if (result.getResultCode() == RESULT_OK) {
                     if (imageUri != null) {
-                        Toast.makeText(this, "Image saved: ", Toast.LENGTH_LONG).show();
-                        Intent intent = new Intent(this, FormObject.class);
-                        intent.putExtra("imageUri", imageUri);
-                        startActivity(intent);
+                        try {
+                            // Read the original image
+                            Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), imageUri);
+                            if (originalBitmap != null) {
+                                // Rotate the image 90 degrees clockwise
+                                Matrix matrix = new Matrix();
+                                matrix.postRotate(90);
+                                Bitmap rotatedBitmap = Bitmap.createBitmap(originalBitmap, 0, 0, 
+                                    originalBitmap.getWidth(), originalBitmap.getHeight(), matrix, true);
+                                originalBitmap.recycle();
+
+                                // Save the rotated image to a new file
+                                File rotatedFile = CameraUtils.createImageFile(this);
+                                if (rotatedFile != null) {
+                                    try (FileOutputStream out = new FileOutputStream(rotatedFile)) {
+                                        rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+                                    }
+                                    rotatedBitmap.recycle();
+
+                                    // Update imageUri to point to the rotated file
+                                    imageUri = FileProvider.getUriForFile(this, "com.example.projet0406.provider", rotatedFile);
+                                }
+                            }
+
+                            // Compress the rotated image
+                            Uri compressedUri = compressImage(imageUri);
+                            if (compressedUri != null) {
+                                imageUri = compressedUri;
+                                Toast.makeText(this, "Image saved", Toast.LENGTH_LONG).show();
+                                Intent intent = new Intent(this, FormObject.class);
+                                intent.putExtra("imageUri", imageUri);
+                                intent.putExtra("open_camera", false);
+                                startActivity(intent);
+                            } else {
+                                Toast.makeText(this, "Error compressing image", Toast.LENGTH_SHORT).show();
+                            }
+                        } catch (Exception e) {
+                            Log.e("ERROR", "Error processing camera image: " + e.getMessage());
+                            e.printStackTrace();
+                            Toast.makeText(this, "Error processing image", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
             }
@@ -85,32 +180,21 @@ public class PictureApplication extends AppCompatActivity {
                     Uri selectedImageUri = result.getData().getData();
                     if (selectedImageUri != null) {
                         try {
-                            // Créer un nouveau fichier comme pour la caméra
-                            File photoFile = CameraUtils.createImageFile(this);
-                            if (photoFile != null) {
-                                // Copier l'image sélectionnée vers notre fichier
-                                try (InputStream in = getContentResolver().openInputStream(selectedImageUri);
-                                     OutputStream out = new FileOutputStream(photoFile)) {
-                                    byte[] buffer = new byte[1024];
-                                    int length;
-                                    while ((length = in.read(buffer)) > 0) {
-                                        out.write(buffer, 0, length);
-                                    }
-                                }
-                                
-                                // Créer un URI pour le nouveau fichier
-                                imageUri = FileProvider.getUriForFile(
-                                    this, "com.example.projet0406.provider", photoFile);
-                                
+                            // Compress the selected image
+                            Uri compressedUri = compressImage(selectedImageUri);
+                            if (compressedUri != null) {
+                                imageUri = compressedUri;
                                 Toast.makeText(this, "Image saved from gallery", Toast.LENGTH_LONG).show();
                                 Intent intent = new Intent(this, FormObject.class);
                                 intent.putExtra("imageUri", imageUri);
                                 startActivity(intent);
+                            } else {
+                                Toast.makeText(this, "Error compressing image", Toast.LENGTH_SHORT).show();
                             }
-                        } catch (IOException e) {
-                            Log.e("ERROR", "Error saving gallery image: " + e.getMessage());
+                        } catch (Exception e) {
+                            Log.e("ERROR", "Error processing gallery image: " + e.getMessage());
                             e.printStackTrace();
-                            Toast.makeText(this, "Error saving image from gallery", Toast.LENGTH_LONG).show();
+                            Toast.makeText(this, "Error processing image from gallery", Toast.LENGTH_SHORT).show();
                         }
                     }
                 }
@@ -132,7 +216,21 @@ public class PictureApplication extends AppCompatActivity {
         pictureBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                CameraUtils.openCamera(PictureApplication.this, cameraLauncher, galleryLauncher, imageUri);
+                try {
+                    // Create a new file to store the image
+                    File photoFile = CameraUtils.createImageFile(PictureApplication.this);
+                    if (photoFile != null) {
+                        // Create URI for the file
+                        imageUri = FileProvider.getUriForFile(
+                            PictureApplication.this, "com.example.projet0406.provider", photoFile);
+                        // Open camera with the URI
+                        CameraUtils.openCamera(PictureApplication.this, cameraLauncher, galleryLauncher, imageUri);
+                    }
+                } catch (IOException e) {
+                    Log.e("ERROR", "Error creating image file: " + e.getMessage());
+                    e.printStackTrace();
+                    Toast.makeText(PictureApplication.this, "Error creating image file", Toast.LENGTH_SHORT).show();
+                }
             }
         });
 

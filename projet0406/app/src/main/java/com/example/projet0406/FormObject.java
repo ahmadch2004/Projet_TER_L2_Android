@@ -54,6 +54,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import android.util.Base64;
+import android.graphics.Matrix;
 
 public class FormObject extends AppCompatActivity {
     private ImageView imageView;
@@ -143,16 +144,42 @@ public class FormObject extends AppCompatActivity {
                 if (result.getResultCode() == RESULT_OK) {
                     if (imageUri != null) {
                         try {
-                            // Compresser l'image
-                            imageUri = compressImage(imageUri);
-                            
-                            // Display the image
-                            imageView.setImageURI(imageUri);
-                            Toast.makeText(this, "Image saved", Toast.LENGTH_SHORT).show();
+                            // Read the original image
+                            Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), imageUri);
+                            if (originalBitmap != null) {
+                                // Rotate the image 90 degrees clockwise
+                                Matrix matrix = new Matrix();
+                                matrix.postRotate(90);
+                                Bitmap rotatedBitmap = Bitmap.createBitmap(originalBitmap, 0, 0, 
+                                    originalBitmap.getWidth(), originalBitmap.getHeight(), matrix, true);
+                                originalBitmap.recycle();
+
+                                // Save the rotated image to a new file
+                                File rotatedFile = CameraUtils.createImageFile(this);
+                                if (rotatedFile != null) {
+                                    try (FileOutputStream out = new FileOutputStream(rotatedFile)) {
+                                        rotatedBitmap.compress(Bitmap.CompressFormat.JPEG, 100, out);
+                                    }
+                                    rotatedBitmap.recycle();
+
+                                    // Update imageUri to point to the rotated file
+                                    imageUri = FileProvider.getUriForFile(this, "com.example.projet0406.provider", rotatedFile);
+                                }
+                            }
+
+                            // Compress the rotated image
+                            Uri compressedUri = compressImage(imageUri);
+                            if (compressedUri != null) {
+                                imageUri = compressedUri;
+                                imageView.setImageURI(imageUri);
+                                Toast.makeText(this, "Image saved", Toast.LENGTH_LONG).show();
+                            } else {
+                                Toast.makeText(this, "Error compressing image", Toast.LENGTH_SHORT).show();
+                            }
                         } catch (Exception e) {
-                            Log.e("ERROR", "Error handling camera image: " + e.getMessage());
+                            Log.e("ERROR", "Error processing camera image: " + e.getMessage());
                             e.printStackTrace();
-                            Toast.makeText(this, "Error handling image", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "Error processing image", Toast.LENGTH_SHORT).show();
                         }
                     }
                 }
