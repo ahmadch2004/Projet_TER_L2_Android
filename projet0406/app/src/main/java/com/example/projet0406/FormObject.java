@@ -1,9 +1,11 @@
 package com.example.projet0406;
 
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.util.Log;
 import android.view.View;
 import android.widget.AdapterView;
@@ -51,6 +53,7 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import android.util.Base64;
 
 public class FormObject extends AppCompatActivity {
     private ImageView imageView;
@@ -68,6 +71,56 @@ public class FormObject extends AppCompatActivity {
     List<String> collectionNames;
     private ArrayAdapter<String> adapter;
     HashMap<String, Integer> collectionMap;
+
+    // Constantes pour la compression d'image
+    private static final int MAX_IMAGE_DIMENSION = 1024;
+    private static final int COMPRESSION_QUALITY = 70; // 0-100, plus bas = plus compressé
+
+    private Uri compressImage(Uri sourceUri) {
+        try {
+            // Créer un nouveau fichier pour l'image compressée
+            File compressedFile = CameraUtils.createImageFile(this);
+            if (compressedFile == null) return sourceUri;
+
+            // Lire l'image source
+            Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), sourceUri);
+            if (originalBitmap == null) return sourceUri;
+
+            // Calculer les nouvelles dimensions
+            int width = originalBitmap.getWidth();
+            int height = originalBitmap.getHeight();
+            float scale = 1.0f;
+
+            if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
+                if (width > height) {
+                    scale = (float) MAX_IMAGE_DIMENSION / width;
+                } else {
+                    scale = (float) MAX_IMAGE_DIMENSION / height;
+                }
+                width = Math.round(width * scale);
+                height = Math.round(height * scale);
+            }
+
+            // Créer une nouvelle bitmap redimensionnée
+            Bitmap resizedBitmap = Bitmap.createScaledBitmap(originalBitmap, width, height, true);
+
+            // Sauvegarder l'image compressée
+            try (FileOutputStream out = new FileOutputStream(compressedFile)) {
+                resizedBitmap.compress(Bitmap.CompressFormat.JPEG, COMPRESSION_QUALITY, out);
+            }
+
+            // Nettoyer
+            originalBitmap.recycle();
+            resizedBitmap.recycle();
+
+            // Retourner l'URI du fichier compressé
+            return FileProvider.getUriForFile(this, "com.example.projet0406.provider", compressedFile);
+        } catch (Exception e) {
+            Log.e("ERROR", "Error compressing image: " + e.getMessage());
+            e.printStackTrace();
+            return sourceUri;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,8 +142,18 @@ public class FormObject extends AppCompatActivity {
             result -> {
                 if (result.getResultCode() == RESULT_OK) {
                     if (imageUri != null) {
-                        imageView.setImageURI(imageUri);
-                        Toast.makeText(this, "image sauvegardee", Toast.LENGTH_SHORT).show();
+                        try {
+                            // Compresser l'image
+                            imageUri = compressImage(imageUri);
+                            
+                            // Display the image
+                            imageView.setImageURI(imageUri);
+                            Toast.makeText(this, "Image saved", Toast.LENGTH_SHORT).show();
+                        } catch (Exception e) {
+                            Log.e("ERROR", "Error handling camera image: " + e.getMessage());
+                            e.printStackTrace();
+                            Toast.makeText(this, "Error handling image", Toast.LENGTH_SHORT).show();
+                        }
                     }
                 }
             }
@@ -103,24 +166,12 @@ public class FormObject extends AppCompatActivity {
                     Uri selectedImageUri = result.getData().getData();
                     if (selectedImageUri != null) {
                         try {
-                            File photoFile = CameraUtils.createImageFile(this);
-                            if (photoFile != null) {
-                                try (InputStream in = getContentResolver().openInputStream(selectedImageUri);
-                                     OutputStream out = new FileOutputStream(photoFile)) {
-                                    byte[] buffer = new byte[1024];
-                                    int length;
-                                    while ((length = in.read(buffer)) > 0) {
-                                        out.write(buffer, 0, length);
-                                    }
-                                }
-                                
-                                imageUri = FileProvider.getUriForFile(
-                                    this, "com.example.projet0406.provider", photoFile);
-                                
-                                imageView.setImageURI(imageUri);
-                                Toast.makeText(this, "image sauvegardee depuis la galerie", Toast.LENGTH_SHORT).show();
-                            }
-                        } catch (IOException e) {
+                            // Compresser l'image
+                            imageUri = compressImage(selectedImageUri);
+                            
+                            imageView.setImageURI(imageUri);
+                            Toast.makeText(this, "image sauvegardee depuis la galerie", Toast.LENGTH_SHORT).show();
+                        } catch (Exception e) {
                             Log.e("ERROR", "erreur lors de la sauvegarde de l'image : " + e.getMessage());
                             e.printStackTrace();
                             Toast.makeText(this, "erreur lors de la sauvegarde de l'image", Toast.LENGTH_SHORT).show();
@@ -136,7 +187,18 @@ public class FormObject extends AppCompatActivity {
         
         if (shouldOpenCamera) {
             // ouvrir directement la camera/galerie
-            CameraUtils.openCamera(this, cameraLauncher, galleryLauncher, imageUri);
+            try {
+                File photoFile = CameraUtils.createImageFile(this);
+                if (photoFile != null) {
+                    imageUri = FileProvider.getUriForFile(
+                        this, "com.example.projet0406.provider", photoFile);
+                    CameraUtils.openCamera(this, cameraLauncher, galleryLauncher, imageUri);
+                }
+            } catch (IOException e) {
+                Log.e("ERROR", "Error creating image file: " + e.getMessage());
+                e.printStackTrace();
+                Toast.makeText(this, "Error creating image file", Toast.LENGTH_SHORT).show();
+            }
         } else if (imageUri != null) {
             // si une image est passee, l'afficher
             imageView.setImageURI(imageUri);
@@ -322,18 +384,17 @@ public class FormObject extends AppCompatActivity {
 
         new Thread(() -> {
             try {
-                // recuperer le token d'authentification
+                // recuperer le token d'authentification de l'utilisateur depuis les preferences partagees
                 String token = getSharedPreferences("APP_PREFS", MODE_PRIVATE)
                         .getString("auth_token", null);
                 if (token == null) {
-                    runOnUiThread(() -> Toast.makeText(this, "Erreur d'authentification", Toast.LENGTH_SHORT).show());
+                    runOnUiThread(() -> Toast.makeText(this, "aucun token trouve", Toast.LENGTH_SHORT).show());
                     return;
                 }
 
-                // construire l'url de l'api
-                String urlTxt = "http://10.11.25.161:80/api/collections/" + selectedCollectionId + "/objet";
-                Log.d("SendObject", "URL de l'API: " + urlTxt);
-                URL url = new URL(urlTxt);
+                // creation de l'url pour contacter l'api qui retourne les collections de l'utilisateur
+                String url_txt = "http://10.11.25.161:80/api/collections/" + selectedCollectionId + "/objet";
+                URL url = new URL(url_txt);
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
                 conn.setRequestProperty("Authorization", "Bearer " + token);
@@ -356,6 +417,7 @@ public class FormObject extends AppCompatActivity {
                 writer.append("Content-Disposition: form-data; name=\"nom_objet\"").append("\r\n");
                 writer.append("Content-Type: text/plain; charset=UTF-8").append("\r\n");
                 writer.append("\r\n");
+                Log.i("errorOPA", "objet json log nom :" + nomObjet);
                 writer.append(nomObjet).append("\r\n");
 
                 // ajouter la description
@@ -363,6 +425,7 @@ public class FormObject extends AppCompatActivity {
                 writer.append("Content-Disposition: form-data; name=\"description_objet\"").append("\r\n");
                 writer.append("Content-Type: text/plain; charset=UTF-8").append("\r\n");
                 writer.append("\r\n");
+                Log.i("errorOPA", "objet json log desc :" + editTextDescription.getText());
                 writer.append(editTextDescription.getText().toString().trim()).append("\r\n");
 
                 Log.d("SendObject", "Donnees textuelles ajoutees - Nom: " + nomObjet);
@@ -371,6 +434,8 @@ public class FormObject extends AppCompatActivity {
                 writer.append("--").append(boundary).append("\r\n");
                 writer.append("Content-Disposition: form-data; name=\"image\"; filename=\"image.jpg\"").append("\r\n");
                 writer.append("Content-Type: image/jpeg").append("\r\n");
+                writer.append("Content-Transfer-Encoding: binary").append("\r\n");
+                Log.i("errorOPA", "objet json log img :" + imageUri);
                 writer.append("\r\n");
                 writer.flush();
 
@@ -387,7 +452,9 @@ public class FormObject extends AppCompatActivity {
                             totalBytes += bytesRead;
                         }
                         outputStream.flush();
-                        Log.d("SendObject", "Image envoyee: " + totalBytes + " bytes");
+                        Log.d("errorOPA", "Image envoyee: " + totalBytes + " bytes");
+                    } else {
+                        throw new IOException("Impossible de lire l'image");
                     }
                 }
 
@@ -395,6 +462,7 @@ public class FormObject extends AppCompatActivity {
                 writer.append("--").append(boundary).append("--").append("\r\n");
                 writer.flush();
                 writer.close();
+                outputStream.close();
 
                 // obtenir la reponse du serveur
                 int responseCode = conn.getResponseCode();
@@ -422,27 +490,27 @@ public class FormObject extends AppCompatActivity {
 
                 conn.disconnect();
 
-                runOnUiThread(() -> {
-                    if (responseCode == HttpURLConnection.HTTP_CREATED || responseCode == HttpURLConnection.HTTP_OK) {
+                if (responseCode == HttpURLConnection.HTTP_CREATED || responseCode == HttpURLConnection.HTTP_OK) {
+                    runOnUiThread(() -> {
                         Toast.makeText(this, "Objet cree avec succes !", Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(FormObject.this, CollectionGallery.class);
                         startActivity(intent);
                         finish();
-                    } else {
+                    });
+                } else {
+                    runOnUiThread(() -> {
                         String errorMessage = "Erreur lors de la creation de l'objet (Code: " + responseCode + ")\n";
                         if (!responseBody.isEmpty()) {
                             errorMessage += "Details: " + responseBody;
                         }
                         Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show();
                         Log.e("SendObject", "Erreur complete: " + errorMessage);
-                    }
-                });
-
+                    });
+                }
             } catch (Exception e) {
+                Log.e("SendObject", "Erreur lors de l'envoi de l'objet : " + e.getMessage());
                 e.printStackTrace();
-                String errorMessage = "Erreur : " + e.getMessage();
-                Log.e("SendObject", "Exception complete: ", e);
-                runOnUiThread(() -> Toast.makeText(this, errorMessage, Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> Toast.makeText(this, "Erreur lors de l'envoi de l'objet : " + e.getMessage(), Toast.LENGTH_SHORT).show());
             }
         }).start();
     }
