@@ -116,7 +116,10 @@ public class ObjetActivity extends AppCompatActivity {
                     Log.d("DELETE_REQUEST", "Suppression réussie !");
                     runOnUiThread(() -> {
                         Toast.makeText(ObjetActivity.this, "Objet supprimé avec succès", Toast.LENGTH_SHORT).show();
-                        finish(); // Ferme l'activité après suppression
+                        // Create intent to refresh CollectionGallery
+                        Intent refreshIntent = new Intent(ObjetActivity.this, CollectionGallery.class);
+                        refreshIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(refreshIntent);
                     });
                 } else {
                     Log.e("DELETE_REQUEST", "Erreur de suppression: " + responseCode);
