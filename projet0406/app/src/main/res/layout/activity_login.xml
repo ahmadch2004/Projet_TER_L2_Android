@@ -31,7 +31,7 @@
             android:id="@+id/textView5"
             android:layout_width="310dp"
             android:layout_height="wrap_content"
-            android:text="Login"
+            android:text="@string/logn"
             android:textColor="#FFFFFF"
             android:textSize="24sp"
             android:textStyle="bold"
@@ -45,7 +45,7 @@
             android:layout_marginBottom="10dp"
             android:focusable="true"
             android:focusableInTouchMode="true"
-            android:hint="Email"
+            android:hint="@string/eml"
             android:inputType="textEmailAddress"
             android:nextFocusDown="@id/passwordInput"
             android:padding="12dp"
@@ -59,7 +59,7 @@
             android:background="@drawable/custom_edittext"
             android:focusable="true"
             android:focusableInTouchMode="true"
-            android:hint="Mot de passe"
+            android:hint="@string/passwd"
             android:imeOptions="actionDone"
             android:inputType="textPassword"
             android:padding="12dp" />
@@ -71,7 +71,7 @@
             android:layout_marginBottom="10dp"
             android:backgroundTint="#028B96"
             android:padding="12dp"
-            android:text="Se connecter"
+            android:text="@string/signin"
             android:textColor="#FFFFFF" />
 
         <Button
@@ -80,7 +80,7 @@
             android:layout_height="wrap_content"
             android:backgroundTint="#028B96"
             android:padding="12dp"
-            android:text="Créer un compte"
+            android:text="@string/sgnup"
             android:textColor="#FFFFFF" />
 
     </LinearLayout>

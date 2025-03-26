@@ -11,6 +11,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Switch;
 import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -27,11 +28,14 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.List;
 
+
 public class CollectionGallery extends AppCompatActivity {
     private RecyclerView recyclerView;
     private CollectionAdapter adapter;
     private List<Collection> collections;
     private Button addCollectionButton;
+
+    private Button returnHomeButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,6 +56,15 @@ public class CollectionGallery extends AppCompatActivity {
         addCollectionButton.setOnClickListener(v -> showAddCollectionDialog());
 
         loadCollections();
+
+        // bouton de retour a la page d'acceuil
+        returnHomeButton = findViewById(R.id.return_to_home);
+        returnHomeButton.setOnClickListener(v -> {
+            Intent homeIntent = new Intent(CollectionGallery.this, PictureApplication.class);
+            startActivity(homeIntent);
+            finish();
+        });
+
     }
 
     private void loadCollections() {
@@ -120,13 +133,13 @@ public class CollectionGallery extends AppCompatActivity {
             String responseMessage = "";
 
             try {
-                // Récupérer l'ID de l'utilisateur
+                // récup l'ID de l'utilisateur
                 int userId = getSharedPreferences("APP_PREFS", MODE_PRIVATE).getInt("user_id", -1);
                 if (userId == -1) {
                     runOnUiThread(() -> Toast.makeText(CollectionGallery.this, "Utilisateur non trouvé", Toast.LENGTH_SHORT).show());
                     return;
                 }
-                // Construire l'URL de l'API
+                // construire l'URL de l'API
                 String apiUrl = "http://10.11.25.161:80/api/create/collection/user/" + userId;
                 URL url = new URL(apiUrl);
                 HttpURLConnection connection = (HttpURLConnection) url.openConnection();
@@ -136,20 +149,20 @@ public class CollectionGallery extends AppCompatActivity {
                 connection.setDoOutput(true);
 
 
-                // Créer le corps de la requête avec les données à envoyer
+                // créer le corps de la requête avec les données à envoyer
                 JSONObject jsonBody = new JSONObject();
-                jsonBody.put("nom", name);  // Nom de la collection
-                jsonBody.put("prive", isPrivate);  // Visibilité (1 pour privé, 0 pour public)
+                jsonBody.put("nom", name);  // nom de la collection
+                jsonBody.put("prive", isPrivate);  // visibilité (1 pour privé, 0 pour public)
 
-                // Convertir le corps de la requête en bytes
+                // convertir le corps de la requête en bytes
                 byte[] outputInBytes = jsonBody.toString().getBytes("UTF-8");
 
-                // Envoyer les données dans le flux de sortie
+                // envoyer les données dans le flux de sortie
                 try (OutputStream os = connection.getOutputStream()) {
                     os.write(outputInBytes);
                 }
 
-                // Obtenir la réponse du serveur
+                // obtenir la réponse du serveur
                 int responseCode = connection.getResponseCode();
                 if (responseCode == HttpURLConnection.HTTP_CREATED) {
                     responseMessage = "Collection créée avec succès.";
@@ -162,17 +175,17 @@ public class CollectionGallery extends AppCompatActivity {
                 e.printStackTrace();
             }
 
-            // Afficher un Toast sur le thread UI après l'exécution de la requête
+            // afficher un toast sur le thread UI après l'exécution de la requête
             final String finalResponseMessage = responseMessage;
             runOnUiThread(() -> {
                 Toast.makeText(CollectionGallery.this, finalResponseMessage, Toast.LENGTH_SHORT).show();
                 loadCollections();
 
             });
-        }).start(); // Lancer le thread
+        }).start(); // lancer le thread
     }
     public boolean onSupportNavigateUp() {
-        finish(); // Ferme l'activité et revient à la précédente
+        finish(); // ferme l'activité et revient à la précédente
         return true;
     }
 }

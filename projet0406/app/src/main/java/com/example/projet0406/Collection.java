@@ -23,5 +23,5 @@ public class Collection {
             objets = new ArrayList<>();
         }
         objets.add(objet);
-    }
+    } //garder car version precedente marchait avec, mais normalement inutile
 }

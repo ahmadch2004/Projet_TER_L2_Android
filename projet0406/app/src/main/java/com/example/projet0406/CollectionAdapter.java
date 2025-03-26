@@ -105,7 +105,7 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
     private void deleteCollection(Collection collection, int position) {
         new Thread(() -> {
             try {
-                // URL de ton API Laravel
+                // URL de notre API Laravel
                 String urlString = "http://10.11.25.161/api/collections/" + collection.getId();
                 Log.d("DELETE_REQUEST", "URL: " + urlString);
 
@@ -122,7 +122,7 @@ public class CollectionAdapter extends RecyclerView.Adapter<CollectionAdapter.Co
 
                 conn.setDoInput(true);
 
-                // Vérifier la réponse
+                // vérif de la réponse
                 int responseCode = conn.getResponseCode();
                 Log.d("DELETE_REQUEST", "Response Code: " + responseCode);
 

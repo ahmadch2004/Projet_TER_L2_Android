@@ -46,8 +46,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class PictureApplication extends AppCompatActivity {
-    private static final int rqCode = 22;// Code de requête pour la capture d'image
-    private static final int rqCodeGallery = 23; // Code de requête pour sélectionner une image depuis la galerie
+    private static final int rqCode = 22;// code de requête pour la capture d'image?? utile??
+    private static final int rqCodeGallery = 23; // code de requête pour sélectionner une image depuis la galerie?? utile??
     private static final int MAX_IMAGE_DIMENSION = 1024;
     private static final int COMPRESSION_QUALITY = 70;
     Button pictureBtn;
@@ -59,18 +59,18 @@ public class PictureApplication extends AppCompatActivity {
 
     private Uri compressImage(Uri sourceUri) {
         try {
-            // Create a new file for the compressed image
+            // créer un nouveau fichier pour l'image compressée
             File compressedFile = CameraUtils.createImageFile(this);
             if (compressedFile == null) return null;
 
-            // Read the original image
+            // lire l'image originale
             Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), sourceUri);
             if (originalBitmap == null) return null;
 
-            // Check if the image is from camera (by checking if the URI starts with "content://com.android.providers.media.documents")
+            // vérifier si l'image provient de la caméra (en vérifiant si l'URI commence par "content://com.android.providers.media.documents")
             boolean isFromCamera = sourceUri.toString().startsWith("content://com.android.providers.media.documents");
             
-            // Rotate the image if it's from camera
+            // faire pivoter l'image si elle provient de la caméra
             if (isFromCamera) {
                 Matrix matrix = new Matrix();
                 matrix.postRotate(90);
@@ -78,7 +78,7 @@ public class PictureApplication extends AppCompatActivity {
                     originalBitmap.getWidth(), originalBitmap.getHeight(), matrix, true);
             }
 
-            // Calculate new dimensions if needed
+            // calculer de nouvelles dimensions si nécessaire
             int width = originalBitmap.getWidth();
             int height = originalBitmap.getHeight();
             if (width > MAX_IMAGE_DIMENSION || height > MAX_IMAGE_DIMENSION) {
@@ -90,19 +90,19 @@ public class PictureApplication extends AppCompatActivity {
                 height = Math.round(height * ratio);
             }
 
-            // Create a new bitmap with the calculated dimensions
+            // créer un nouveau bitmap avec les dimensions calculées
             Bitmap resizedBitmap = Bitmap.createScaledBitmap(originalBitmap, width, height, true);
 
-            // Save the compressed image
+            // enregistrer l'image compressée
             try (FileOutputStream out = new FileOutputStream(compressedFile)) {
                 resizedBitmap.compress(Bitmap.CompressFormat.JPEG, COMPRESSION_QUALITY, out);
             }
 
-            // Clean up
+            // du clean up :O
             originalBitmap.recycle();
             resizedBitmap.recycle();
 
-            // Return URI for the compressed file
+            // retourner l'URI du fichier compressé
             return FileProvider.getUriForFile(this, "com.example.projet0406.provider", compressedFile);
         } catch (IOException e) {
             Log.e("ERROR", "Error compressing image: " + e.getMessage());
@@ -121,24 +121,24 @@ public class PictureApplication extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        // Initialiser le launcher pour la caméra
+        // initialiser le launcher pour la caméra
         cameraLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
                 if (result.getResultCode() == RESULT_OK) {
                     if (imageUri != null) {
                         try {
-                            // Read the original image
+                            // lire l'image originale
                             Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), imageUri);
                             if (originalBitmap != null) {
-                                // Rotate the image 90 degrees clockwise
+                                // faire pivoter l'image de 90 degrés dans le sens horaire (l'image était à l'envers sur le telephone d'ethan)
                                 Matrix matrix = new Matrix();
                                 matrix.postRotate(90);
                                 Bitmap rotatedBitmap = Bitmap.createBitmap(originalBitmap, 0, 0, 
                                     originalBitmap.getWidth(), originalBitmap.getHeight(), matrix, true);
                                 originalBitmap.recycle();
 
-                                // Save the rotated image to a new file
+                                // enregistrer l'image pivotée dans un nouveau fichier
                                 File rotatedFile = CameraUtils.createImageFile(this);
                                 if (rotatedFile != null) {
                                     try (FileOutputStream out = new FileOutputStream(rotatedFile)) {
@@ -146,12 +146,12 @@ public class PictureApplication extends AppCompatActivity {
                                     }
                                     rotatedBitmap.recycle();
 
-                                    // Update imageUri to point to the rotated file
+                                    // mettre à jour imageUri pour qu'il pointe vers le fichier pivoté
                                     imageUri = FileProvider.getUriForFile(this, "com.example.projet0406.provider", rotatedFile);
                                 }
                             }
 
-                            // Compress the rotated image
+                            // compresser l'image pivotée
                             Uri compressedUri = compressImage(imageUri);
                             if (compressedUri != null) {
                                 imageUri = compressedUri;
@@ -172,7 +172,7 @@ public class PictureApplication extends AppCompatActivity {
                 }
             }
         );
-        // Initialiser le launcher pour la galerie
+        // initialiser le launcher pour la galerie
         galleryLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
@@ -180,7 +180,7 @@ public class PictureApplication extends AppCompatActivity {
                     Uri selectedImageUri = result.getData().getData();
                     if (selectedImageUri != null) {
                         try {
-                            // Compress the selected image
+                            // compresser l'image sélectionnée (nécessaire car application crash sinon, parfois qualité image trop élevée)
                             Uri compressedUri = compressImage(selectedImageUri);
                             if (compressedUri != null) {
                                 imageUri = compressedUri;
@@ -202,7 +202,7 @@ public class PictureApplication extends AppCompatActivity {
         );
 
         Intent cameraIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
-        List<ResolveInfo> resolveInfos = getPackageManager().queryIntentActivities(cameraIntent, 0);
+        List<ResolveInfo> resolveInfos = getPackageManager().queryIntentActivities(cameraIntent, 0); //vraiment utile??
 
         pictureBtn = findViewById(R.id.button_camera);
         collectionBtn = findViewById(R.id.button_collections);
@@ -212,18 +212,18 @@ public class PictureApplication extends AppCompatActivity {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 100);
         }
 
-        // Fonction pour ouvrir l'application de la caméra
+        // fonction pour ouvrir l'application de la caméra
         pictureBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try {
-                    // Create a new file to store the image
+                    // créer un nouveau fichier pour stocker l'image
                     File photoFile = CameraUtils.createImageFile(PictureApplication.this);
                     if (photoFile != null) {
-                        // Create URI for the file
+                        // créer l'URI pour le fichier
                         imageUri = FileProvider.getUriForFile(
                             PictureApplication.this, "com.example.projet0406.provider", photoFile);
-                        // Open camera with the URI
+                        // ouvrir la caméra avec l'URI
                         CameraUtils.openCamera(PictureApplication.this, cameraLauncher, galleryLauncher, imageUri);
                     }
                 } catch (IOException e) {
@@ -263,7 +263,7 @@ public class PictureApplication extends AppCompatActivity {
     }
 
 
-    // Gérer le résultat de la permission
+    // gérer le résultat de la permission
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);

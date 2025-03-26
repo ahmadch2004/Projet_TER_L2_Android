@@ -36,7 +36,7 @@ public class ApiService {
                 }
                 reader.close();
 
-                // Parser la réponse JSON
+                // parser la réponse JSON
                 JSONObject jsonResponse = new JSONObject(response.toString());
                 JSONArray data = jsonResponse.getJSONArray("data");
 

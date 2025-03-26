@@ -9,13 +9,13 @@
     android:padding="16dp"
     tools:context=".FormObject">
 
-    <!-- Autres éléments de l'interface -->
+
     <Button
         android:id="@+id/button_camera"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Changer la photo"
+        android:text="@string/change_picture"
         android:textColor="#FFFFFF"
         android:backgroundTint="#2196F3"
         app:layout_constraintTop_toTopOf="parent"
@@ -29,7 +29,7 @@
         android:layout_marginTop="16dp"
         android:scaleType="centerCrop"
         android:background="#FFFFFF"
-        android:contentDescription="preview ..."
+        android:contentDescription="@string/preview"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/button_camera" />
@@ -40,7 +40,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="28dp"
         android:background="#FFFFFF"
-        android:hint="Nom de l'objet"
+        android:hint="@string/object_name"
         android:padding="12dp"
         android:textColor="#000000"
         app:layout_constraintEnd_toEndOf="parent"
@@ -54,7 +54,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:background="#FFFFFF"
-        android:hint="Description"
+        android:hint="@string/desc"
         android:padding="12dp"
         android:textColor="#000000"
         app:layout_constraintEnd_toEndOf="parent"
@@ -80,7 +80,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="20dp"
         android:backgroundTint="#2196F3"
-        android:text="Ajouter l'objet"
+        android:text="@string/add_object"
         android:textColor="#FFFFFF"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"

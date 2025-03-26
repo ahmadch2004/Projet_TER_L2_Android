@@ -9,12 +9,6 @@
     android:padding="16dp"
     tools:context=".ObjetActivity">
 
-    <!-- Nom de l'objet -->
-
-    <!-- Image de l'objet -->
-
-    <!-- Description de l'objet -->
-
     <TextView
         android:id="@+id/objet_name"
         android:layout_width="0dp"
@@ -66,7 +60,7 @@
         android:id="@+id/btnDeleteObject"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Supprimer l'objet"
+        android:text="@string/delete_btn"
         android:textColor="@color/white"
         android:backgroundTint="#FF4D4D"
         android:layout_marginTop="24dp"

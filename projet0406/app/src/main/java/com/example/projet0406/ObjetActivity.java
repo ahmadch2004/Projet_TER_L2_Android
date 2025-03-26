@@ -46,7 +46,7 @@ public class ObjetActivity extends AppCompatActivity {
             objetName.setText(nom);
             objetDescription.setText(description);
 
-            // Gestion de l'image Base64
+            // gestion de l'image Base64
             if (imageBase64 != null && !imageBase64.isEmpty()) {
                 if (imageBase64.startsWith("data:image")) {
                     imageBase64 = imageBase64.substring(imageBase64.indexOf(",") + 1);
@@ -63,11 +63,11 @@ public class ObjetActivity extends AppCompatActivity {
             }
         }
 
-        // Ajouter un listener sur le bouton pour supprimer l'objet
+        // ajouter un listener sur le bouton pour supprimer l'objet
         btnDelete.setOnClickListener(v -> confirmerSuppression());
     }
 
-    // Confirmation avant suppression
+    // confirmation avant suppression
     private void confirmerSuppression() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Confirmation");
@@ -78,12 +78,12 @@ public class ObjetActivity extends AppCompatActivity {
         AlertDialog dialog = builder.create();
         dialog.show();
         
-        // Styliser les boutons du dialogue
+        // styliser les boutons du dialogue
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Color.RED);
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(Color.GRAY);
     }
 
-    // Fonction pour supprimer un objet via HTTP DELETE
+    // fonction pour supprimer un objet via HTTP DELETE
     private void supprimerObjet(int id) {
         if (id == -1) {
             Toast.makeText(this, "ID invalide", Toast.LENGTH_SHORT).show();
@@ -100,7 +100,7 @@ public class ObjetActivity extends AppCompatActivity {
                 conn.setRequestMethod("DELETE");
                 conn.setRequestProperty("Content-Type", "application/json");
 
-                // Récupérer le token d'authentification
+                // récupérer le token d'authentification
                 SharedPreferences prefs = getSharedPreferences("APP_PREFS", MODE_PRIVATE);
                 String token = prefs.getString("auth_token", "");
                 Log.d("DELETE_REQUEST", "Token : " + token);
@@ -108,7 +108,7 @@ public class ObjetActivity extends AppCompatActivity {
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setDoInput(true);
 
-                // Vérifier la réponse
+                // vérifier la réponse
                 int responseCode = conn.getResponseCode();
                 Log.d("DELETE_REQUEST", "Response Code: " + responseCode);
 
@@ -116,7 +116,7 @@ public class ObjetActivity extends AppCompatActivity {
                     Log.d("DELETE_REQUEST", "Suppression réussie !");
                     runOnUiThread(() -> {
                         Toast.makeText(ObjetActivity.this, "Objet supprimé avec succès", Toast.LENGTH_SHORT).show();
-                        // Create intent to refresh CollectionGallery
+                        // pour refresh la page
                         Intent refreshIntent = new Intent(ObjetActivity.this, CollectionGallery.class);
                         refreshIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(refreshIntent);

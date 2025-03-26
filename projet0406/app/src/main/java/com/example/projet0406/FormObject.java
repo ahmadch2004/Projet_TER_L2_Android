@@ -73,21 +73,21 @@ public class FormObject extends AppCompatActivity {
     private ArrayAdapter<String> adapter;
     HashMap<String, Integer> collectionMap;
 
-    // Constantes pour la compression d'image
+    // constantes pour la compression d'image
     private static final int MAX_IMAGE_DIMENSION = 1024;
     private static final int COMPRESSION_QUALITY = 70; // 0-100, plus bas = plus compressé
 
     private Uri compressImage(Uri sourceUri) {
         try {
-            // Créer un nouveau fichier pour l'image compressée
+            // créer un nouveau fichier pour l'image compressée
             File compressedFile = CameraUtils.createImageFile(this);
             if (compressedFile == null) return sourceUri;
 
-            // Lire l'image source
+            // lire l'image source
             Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), sourceUri);
             if (originalBitmap == null) return sourceUri;
 
-            // Calculer les nouvelles dimensions
+            // calculer les nouvelles dimensions
             int width = originalBitmap.getWidth();
             int height = originalBitmap.getHeight();
             float scale = 1.0f;
@@ -102,19 +102,19 @@ public class FormObject extends AppCompatActivity {
                 height = Math.round(height * scale);
             }
 
-            // Créer une nouvelle bitmap redimensionnée
+            // créer une nouvelle bitmap redimensionnée
             Bitmap resizedBitmap = Bitmap.createScaledBitmap(originalBitmap, width, height, true);
 
-            // Sauvegarder l'image compressée
+            // sauvegarder l'image compressée
             try (FileOutputStream out = new FileOutputStream(compressedFile)) {
                 resizedBitmap.compress(Bitmap.CompressFormat.JPEG, COMPRESSION_QUALITY, out);
             }
 
-            // Nettoyer
+            // nettoyage (nécessaire?)
             originalBitmap.recycle();
             resizedBitmap.recycle();
 
-            // Retourner l'URI du fichier compressé
+            // retourner l'URI du fichier compressé
             return FileProvider.getUriForFile(this, "com.example.projet0406.provider", compressedFile);
         } catch (Exception e) {
             Log.e("ERROR", "Error compressing image: " + e.getMessage());
@@ -144,17 +144,17 @@ public class FormObject extends AppCompatActivity {
                 if (result.getResultCode() == RESULT_OK) {
                     if (imageUri != null) {
                         try {
-                            // Read the original image
+                            // read the original image
                             Bitmap originalBitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), imageUri);
                             if (originalBitmap != null) {
-                                // Rotate the image 90 degrees clockwise
+                                // rotation de l'image (encore une fois telephone d'ethan :((( )
                                 Matrix matrix = new Matrix();
                                 matrix.postRotate(90);
                                 Bitmap rotatedBitmap = Bitmap.createBitmap(originalBitmap, 0, 0, 
                                     originalBitmap.getWidth(), originalBitmap.getHeight(), matrix, true);
                                 originalBitmap.recycle();
 
-                                // Save the rotated image to a new file
+                                // sauvegarde de l'image rotated
                                 File rotatedFile = CameraUtils.createImageFile(this);
                                 if (rotatedFile != null) {
                                     try (FileOutputStream out = new FileOutputStream(rotatedFile)) {
@@ -162,12 +162,12 @@ public class FormObject extends AppCompatActivity {
                                     }
                                     rotatedBitmap.recycle();
 
-                                    // Update imageUri to point to the rotated file
+                                    // mettre à jour imageUri pour qu'il pointe vers le fichier pivoté
                                     imageUri = FileProvider.getUriForFile(this, "com.example.projet0406.provider", rotatedFile);
                                 }
                             }
 
-                            // Compress the rotated image
+                            // compression (parfois qualité de l'image trop élevée et plante le code lors de la visualisation)
                             Uri compressedUri = compressImage(imageUri);
                             if (compressedUri != null) {
                                 imageUri = compressedUri;
@@ -193,7 +193,7 @@ public class FormObject extends AppCompatActivity {
                     Uri selectedImageUri = result.getData().getData();
                     if (selectedImageUri != null) {
                         try {
-                            // Compresser l'image
+                            // compresser l'image
                             imageUri = compressImage(selectedImageUri);
                             
                             imageView.setImageURI(imageUri);
@@ -495,7 +495,7 @@ public class FormObject extends AppCompatActivity {
                 int responseCode = conn.getResponseCode();
                 Log.d("SendObject", "Code de reponse: " + responseCode);
 
-                // Lire la reponse, que ce soit une erreur ou un succes
+                // lire la reponse, que ce soit une erreur ou un succes
                 InputStream responseStream;
                 if (responseCode >= 400) {
                     responseStream = conn.getErrorStream();

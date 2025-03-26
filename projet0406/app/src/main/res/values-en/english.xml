@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">projet0406</string>
+    <string name="collection_prompt">Collection name</string>
+    <string name="add_collection">Add a Collection</string>
+    <string name="change_picture">Change Picture</string>
+    <string name="preview">preview ...</string>
+    <string name="object_name">Object name</string>
+    <string name="desc">Description</string>
+    <string name="add_object">Add object</string>
+    <string name="logn">Login</string>
+    <string name="eml">Email</string>
+    <string name="passwd">Password</string>
+    <string name="signin">Sign in</string>
+    <string name="sgnup">Create an account</string>
+    <string name="wlcmtxt">Welcome to the extension of our trading site</string>
+    <string name="add_obj">Add an object</string>
+    <string name="my_clcts">My collections</string>
+    <string name="disconnet_btn">Sign out</string>
+    <string name="delete_obj_btn">Delete object</string>
+    <string name="collection_name">Collection name</string>
+    <string name="enter_name">Enter a name</string>
+    <string name="private_mode">Private Mode</string>
+    <string name="add_btn">Add</string>
+    <string name="delete_btn">Delete</string>
+    <string name="return_home">return to homepage</string>
+</resources>

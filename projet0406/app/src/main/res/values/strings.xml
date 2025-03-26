@@ -2,4 +2,26 @@
 <resources>
     <string name="app_name">projet0406</string>
     <string name="collection_prompt">Nom de la collection</string>
+    <string name="add_collection">Ajouter une Collection</string>
+    <string name="change_picture">Changer la photo</string>
+    <string name="preview">preview ...</string>
+    <string name="object_name">Nom de l\'objet</string>
+    <string name="desc">Description</string>
+    <string name="add_object">Ajouter l\'objet</string>
+    <string name="logn">connexion</string>
+    <string name="eml">Email</string>
+    <string name="passwd">Mot de passe</string>
+    <string name="signin">Se connecter</string>
+    <string name="sgnup">Créer un compte</string>
+    <string name="wlcmtxt">Bienvenue à l\'extension de notre site de trading</string>
+    <string name="add_obj">Ajouter un objet</string>
+    <string name="my_clcts">Mes collections</string>
+    <string name="disconnet_btn">Se déconnecter</string>
+    <string name="delete_obj_btn">Supprimer l\'objet</string>
+    <string name="collection_name">Nom de la Collection</string>
+    <string name="enter_name">Entrez un nom</string>
+    <string name="private_mode">Mode Privé</string>
+    <string name="add_btn">Ajouter</string>
+    <string name="delete_btn">Supprimer</string>
+    <string name="return_home">retourner a la page d\'acceuil</string>
 </resources>

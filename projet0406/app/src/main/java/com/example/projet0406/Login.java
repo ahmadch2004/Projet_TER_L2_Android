@@ -43,7 +43,7 @@ public class Login extends AppCompatActivity {
         String token = prefs.getString("auth_token", "");
 
         if (!token.isEmpty()) {
-            // Si un token est présent, rediriger directement vers l'application principale
+            // si un token est présent, rediriger directement vers l'application principale
             Intent intent = new Intent(Login.this, PictureApplication.class);
             startActivity(intent);
             finish();
@@ -162,7 +162,7 @@ public class Login extends AppCompatActivity {
                         runOnUiThread(() -> Toast.makeText(Login.this, errorMessage, Toast.LENGTH_SHORT).show());
                     }
                 } else {
-                    // Le serveur a retourné un code d'erreur
+                    // le serveur a retourné un code d'erreur
                     runOnUiThread(() -> Toast.makeText(Login.this, "Erreur serveur: " + responseCode, Toast.LENGTH_SHORT).show());
                 }
 

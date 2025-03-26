@@ -12,7 +12,7 @@
         android:id="@+id/collection_name"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Nom de la collection"
+        android:text="@string/collection_name"
         android:textSize="18sp"
         android:textStyle="bold"
         android:textColor="#FFFFFF"
@@ -22,7 +22,7 @@
         android:id="@+id/btn_delete"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Supprimer"
+        android:text="@string/delete_btn"
         android:backgroundTint="@android:color/holo_red_light"
         android:textColor="@android:color/white"
         android:layout_margin="8dp"/>

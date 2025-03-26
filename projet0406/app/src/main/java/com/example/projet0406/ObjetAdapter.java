@@ -39,7 +39,7 @@ public class ObjetAdapter extends RecyclerView.Adapter<ObjetAdapter.ObjetViewHol
         layoutParams.width = screenWidth / 3;  // 3 objets par ligne
         holder.itemView.setLayoutParams(layoutParams);
 
-        // Logique d'affichage des objets
+        // affichage des objets
         Objet objet = objets.get(position);
         holder.objetName.setText(objet.getNomObjet());
 
@@ -59,7 +59,7 @@ public class ObjetAdapter extends RecyclerView.Adapter<ObjetAdapter.ObjetViewHol
             holder.objetImage.setImageResource(R.drawable.ic_chat2);
         }
 
-        // Gestion du clic sur un objet
+        // gestion du clic sur un objet
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, ObjetActivity.class);
             intent.putExtra("nomObjet", objet.getNomObjet());

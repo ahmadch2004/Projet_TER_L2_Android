@@ -17,7 +17,7 @@
     android:id="@+id/objet_name"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:text="Nom Objet"
+    android:text="@string/object_name"
     android:textSize="16sp"
     android:textColor="#FFFFFF"
     android:gravity="center"/>
